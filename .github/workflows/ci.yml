@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - name: Sync locked environment (Python 3.12)
+        run: uv sync --frozen --extra dev --python 3.12
+      - name: No embedded DB check
+        run: uv run --frozen python scripts/check_no_embedded_db.py
+      - name: Ruff lint
+        run: uv run --frozen ruff check src tests scripts
+      - name: Mypy strict
+        run: uv run --frozen mypy src
+      - name: Unit and eval determinism tests (coverage >= 80%)
+        run: uv run --frozen pytest tests/unit tests/eval --cov=src --cov-report=term-missing --cov-fail-under=80
+      - name: Adversarial guardrail tests (must pass)
+        run: uv run --frozen pytest tests/adversarial -m adversarial
+      - name: Validate K8s manifests (dry-run)
+        run: |
+          if command -v kubectl >/dev/null 2>&1; then
+            kubectl apply --dry-run=client -f k8s/manifests/
+          fi
+
+  integration-nightly:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - name: Sync locked environment (Python 3.12)
+        run: uv sync --frozen --extra dev --python 3.12
+      - name: Live NSE MCP integration and contract tests
+        run: uv run --frozen pytest tests/integration -m integration
+
+  eval-on-tag:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - name: Sync locked environment (Python 3.12)
+        run: uv sync --frozen --extra dev --python 3.12
+      - name: Run replay-mode evaluation verification
+        run: uv run --frozen python -m src.evaluation.cli --all-configured --replay
