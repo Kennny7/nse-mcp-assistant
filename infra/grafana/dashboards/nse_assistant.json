@@ -1,0 +1,66 @@
+{
+  "title": "NSE MCP Assistant — Production Overview",
+  "uid": "nse-mcp-assistant-overview",
+  "timezone": "Asia/Kolkata",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Request Rate by Outcome",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum by (outcome) (rate(nse_assistant_requests_total[5m]))", "legendFormat": "{{outcome}}" }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "End-to-End Request Latency (p50 / p95 / p99)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum by (le) (rate(nse_assistant_request_duration_seconds_bucket[5m])))", "legendFormat": "p50" },
+        { "expr": "histogram_quantile(0.95, sum by (le) (rate(nse_assistant_request_duration_seconds_bucket[5m])))", "legendFormat": "p95" },
+        { "expr": "histogram_quantile(0.99, sum by (le) (rate(nse_assistant_request_duration_seconds_bucket[5m])))", "legendFormat": "p99" }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "LLM Endpoint Health (1=Healthy, 0=Cooldown)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "nse_llm_endpoint_healthy", "legendFormat": "{{model}} ({{trust_tier}})" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Guardrail Verdicts by Stage & Verdict",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "sum by (stage, verdict) (rate(nse_guardrail_verdicts_total[5m]))", "legendFormat": "{{stage}}:{{verdict}}" }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "NSE MCP Call Latency p95",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le, tool) (rate(nse_mcp_call_duration_seconds_bucket[5m])))", "legendFormat": "{{tool}}" }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Numeric Provenance Verifier Results",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "targets": [
+        { "expr": "sum by (result) (rate(nse_numeric_claims_checked_total[5m]))", "legendFormat": "{{result}}" }
+      ]
+    }
+  ]
+}
