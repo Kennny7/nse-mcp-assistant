@@ -1,0 +1,1148 @@
+{
+  "captured_from": "live_nse_mcp",
+  "responses": {
+    "get_ltp_by_date::{\"date\":\"2024-12-31\",\"symbol\":\"RELIANCE\"}": {
+      "data": 1215.45
+    },
+    "get_ltp_by_date::{\"date\":\"2024-12-31\",\"symbol\":\"TCS\"}": {
+      "data": 4094.8
+    },
+    "get_ltp_by_date::{\"date\":\"2024-12-31\",\"symbol\":\"INFY\"}": {
+      "data": 1880.0
+    },
+    "get_ltp_by_date::{\"date\":\"2024-12-31\",\"symbol\":\"HDFCBANK\"}": {
+      "data": 1772.85
+    },
+    "get_ltp_by_date::{\"date\":\"2024-12-31\",\"symbol\":\"ITC\"}": {
+      "data": 483.65
+    },
+    "get_ltp_by_date::{\"date\":\"2024-01-01\",\"symbol\":\"HDFCBANK\"}": {
+      "data": 1698.1
+    },
+    "get_ltp_by_date::{\"date\":\"2024-01-01\",\"symbol\":\"ICICIBANK\"}": {
+      "data": 999.4
+    },
+    "get_ltp_by_date::{\"date\":\"2024-01-01\",\"symbol\":\"SBIN\"}": {
+      "data": 641.35
+    },
+    "get_ltp_by_date::{\"date\":\"2024-01-01\",\"symbol\":\"KOTAKBANK\"}": {
+      "data": 1909.15
+    },
+    "get_ltp_by_date::{\"date\":\"2024-01-01\",\"symbol\":\"AXISBANK\"}": {
+      "data": 1097.7
+    },
+    "get_ltp_by_date::{\"date\":\"2024-12-31\",\"symbol\":\"ICICIBANK\"}": {
+      "data": 1281.65
+    },
+    "get_ltp_by_date::{\"date\":\"2024-12-31\",\"symbol\":\"SBIN\"}": {
+      "data": 794.95
+    },
+    "get_ltp_by_date::{\"date\":\"2024-12-31\",\"symbol\":\"KOTAKBANK\"}": {
+      "data": 1786.05
+    },
+    "get_ltp_by_date::{\"date\":\"2024-12-31\",\"symbol\":\"AXISBANK\"}": {
+      "data": 1064.7
+    },
+    "get_ltp_by_date::{\"date\":\"2025-12-30\",\"symbol\":\"HDFCBANK\"}": {
+      "data": 990.9
+    },
+    "get_ltp_by_date::{\"date\":\"2025-12-30\",\"symbol\":\"ICICIBANK\"}": {
+      "data": 1342.5
+    },
+    "get_ltp_by_date::{\"date\":\"2025-12-30\",\"symbol\":\"SBIN\"}": {
+      "data": 973.45
+    },
+    "get_ltp_by_date::{\"date\":\"2025-12-30\",\"symbol\":\"KOTAKBANK\"}": {
+      "data": 2152.7
+    },
+    "get_ltp_by_date::{\"date\":\"2025-12-30\",\"symbol\":\"AXISBANK\"}": {
+      "data": 1246.0
+    },
+    "get_ltp_by_date::{\"date\":\"2026-12-30\",\"symbol\":\"HDFCBANK\"}": {
+      "data": 850.75
+    },
+    "get_ltp_by_date::{\"date\":\"2026-12-30\",\"symbol\":\"ICICIBANK\"}": {
+      "data": 1642.1
+    },
+    "get_ltp_by_date::{\"date\":\"2026-12-30\",\"symbol\":\"SBIN\"}": {
+      "data": 1085.1
+    },
+    "get_ltp_by_date::{\"date\":\"2026-12-30\",\"symbol\":\"KOTAKBANK\"}": {
+      "data": 516.0
+    },
+    "get_ltp_by_date::{\"date\":\"2026-12-30\",\"symbol\":\"AXISBANK\"}": {
+      "data": 1394.9
+    },
+    "get_ltp_by_date::{\"date\":\"2024-04-01\",\"symbol\":\"TCS\"}": {
+      "data": 3916.75
+    },
+    "get_ltp_by_date::{\"date\":\"2024-04-01\",\"symbol\":\"INFY\"}": {
+      "data": 1495.45
+    },
+    "get_ltp_by_date::{\"date\":\"2024-04-01\",\"symbol\":\"WIPRO\"}": {
+      "data": 484.95
+    },
+    "get_ltp_by_date::{\"date\":\"2025-03-31\",\"symbol\":\"TCS\"}": {
+      "data": 3606.15
+    },
+    "get_ltp_by_date::{\"date\":\"2025-03-31\",\"symbol\":\"INFY\"}": {
+      "data": 1570.65
+    },
+    "get_ltp_by_date::{\"date\":\"2025-03-31\",\"symbol\":\"WIPRO\"}": {
+      "data": 262.25
+    },
+    "get_corporate_actions::{\"fromDate\":\"2024-01-01\",\"symbol\":\"HDFCBANK\",\"toDate\":\"2024-12-31\"}": {
+      "symbol": "HDFCBANK",
+      "from": "2024-01-01",
+      "to": "2024-12-31",
+      "count": 1,
+      "actions": [
+        {
+          "exDate": "2024-05-10",
+          "actionType": "DIVIDEND",
+          "purpose": "Dividend - Rs 19.50 Per Share",
+          "adjustmentFactor": 1.0
+        }
+      ]
+    },
+    "get_corporate_actions::{\"fromDate\":\"2024-01-01\",\"symbol\":\"ICICIBANK\",\"toDate\":\"2024-12-31\"}": {
+      "symbol": "ICICIBANK",
+      "from": "2024-01-01",
+      "to": "2024-12-31",
+      "count": 1,
+      "actions": [
+        {
+          "exDate": "2024-08-12",
+          "actionType": "DIVIDEND",
+          "purpose": "Dividend - Rs 10 Per Share",
+          "adjustmentFactor": 1.0
+        }
+      ]
+    },
+    "get_corporate_actions::{\"fromDate\":\"2024-01-01\",\"symbol\":\"KOTAKBANK\",\"toDate\":\"2024-12-31\"}": {
+      "symbol": "KOTAKBANK",
+      "from": "2024-01-01",
+      "to": "2024-12-31",
+      "count": 1,
+      "actions": [
+        {
+          "exDate": "2024-07-19",
+          "actionType": "DIVIDEND",
+          "purpose": "Dividend - Rs 2 Per Share",
+          "adjustmentFactor": 1.0
+        }
+      ]
+    },
+    "get_corporate_actions::{\"fromDate\":\"2024-01-01\",\"symbol\":\"AXISBANK\",\"toDate\":\"2024-12-31\"}": {
+      "symbol": "AXISBANK",
+      "from": "2024-01-01",
+      "to": "2024-12-31",
+      "count": 1,
+      "actions": [
+        {
+          "exDate": "2024-07-12",
+          "actionType": "DIVIDEND",
+          "purpose": "Dividend - Re 1 Per Share",
+          "adjustmentFactor": 1.0
+        }
+      ]
+    },
+    "get_corporate_actions::{\"fromDate\":\"2021-12-31\",\"symbol\":\"INFY\",\"toDate\":\"2026-12-30\"}": {
+      "symbol": "INFY",
+      "from": "2021-12-31",
+      "to": "2026-12-30",
+      "count": 11,
+      "actions": [
+        {
+          "exDate": "2022-05-31",
+          "actionType": "DIVIDEND",
+          "purpose": "Annual General Meeting/Dividend - Rs 16 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2022-10-27",
+          "actionType": "DIVIDEND",
+          "purpose": "Interim Dividend - Rs 16.50 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2023-06-02",
+          "actionType": "DIVIDEND",
+          "purpose": "Annual General Meeting/Dividend - Rs 17.50 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2023-10-25",
+          "actionType": "DIVIDEND",
+          "purpose": "Interim Dividend - Rs 18 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2024-05-31",
+          "actionType": "DIVIDEND",
+          "purpose": "Annual General Meeting/Special Dividend - Rs 8 Per Share /Dividend - Rs 20 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2024-10-29",
+          "actionType": "DIVIDEND",
+          "purpose": "Interim Dividend - Rs 21 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2025-05-30",
+          "actionType": "DIVIDEND",
+          "purpose": "Dividend - Rs 22 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2025-10-27",
+          "actionType": "DIVIDEND",
+          "purpose": "Interim Dividend - Rs 23 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2025-11-14",
+          "actionType": "OTHER",
+          "purpose": "Buy Back",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2026-06-10",
+          "actionType": "DIVIDEND",
+          "purpose": "Dividend - Rs 25 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2026-11-03",
+          "actionType": "DIVIDEND",
+          "purpose": "Interim Dividend - Rs 26 Per Share",
+          "adjustmentFactor": 1.0
+        }
+      ]
+    },
+    "get_corporate_actions::{\"fromDate\":\"2024-04-01\",\"symbol\":\"WIPRO\",\"toDate\":\"2025-03-31\"}": {
+      "symbol": "WIPRO",
+      "from": "2024-04-01",
+      "to": "2025-03-31",
+      "count": 3,
+      "actions": [
+        {
+          "exDate": "2024-07-16",
+          "actionType": "OTHER",
+          "purpose": "Annual General Meeting",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2024-12-03",
+          "actionType": "BONUS",
+          "purpose": "Bonus 1:1",
+          "adjustmentFactor": 0.5
+        },
+        {
+          "exDate": "2025-01-28",
+          "actionType": "DIVIDEND",
+          "purpose": "Interim Dividend - Rs 6 Per Share",
+          "adjustmentFactor": 1.0
+        }
+      ]
+    },
+    "get_corporate_actions::{\"fromDate\":\"2024-04-01\",\"symbol\":\"TCS\",\"toDate\":\"2025-03-31\"}": {
+      "symbol": "TCS",
+      "from": "2024-04-01",
+      "to": "2025-03-31",
+      "count": 4,
+      "actions": [
+        {
+          "exDate": "2024-05-16",
+          "actionType": "DIVIDEND",
+          "purpose": "Dividend - Rs 28 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2024-07-19",
+          "actionType": "DIVIDEND",
+          "purpose": "Interim Dividend - Rs 10 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2024-10-18",
+          "actionType": "DIVIDEND",
+          "purpose": "Interim Dividend - Rs 10 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2025-01-17",
+          "actionType": "DIVIDEND",
+          "purpose": "Interim Dividend - Rs 10 Per Share Special Dividend - Rs 66 Per Share",
+          "adjustmentFactor": 1.0
+        }
+      ]
+    },
+    "get_corporate_actions::{\"fromDate\":\"2024-04-01\",\"symbol\":\"INFY\",\"toDate\":\"2025-03-31\"}": {
+      "symbol": "INFY",
+      "from": "2024-04-01",
+      "to": "2025-03-31",
+      "count": 2,
+      "actions": [
+        {
+          "exDate": "2024-05-31",
+          "actionType": "DIVIDEND",
+          "purpose": "Annual General Meeting/Special Dividend - Rs 8 Per Share /Dividend - Rs 20 Per Share",
+          "adjustmentFactor": 1.0
+        },
+        {
+          "exDate": "2024-10-29",
+          "actionType": "DIVIDEND",
+          "purpose": "Interim Dividend - Rs 21 Per Share",
+          "adjustmentFactor": 1.0
+        }
+      ]
+    },
+    "get_52_week_high_low::{\"symbol\":\"TCS\"}": {
+      "symbol": "TCS",
+      "last_close": 2470.7,
+      "52w_high": 3350.0,
+      "52w_high_date": "2026-02-03",
+      "52w_low": 1976.8,
+      "52w_low_date": "2026-07-01",
+      "position_in_range_pct": 35.97,
+      "from_52w_high_pct": -26.25,
+      "from_52w_low_pct": 24.98,
+      "trading_days": 244
+    },
+    "get_52_week_high_low::{\"symbol\":\"RELIANCE\"}": {
+      "symbol": "RELIANCE",
+      "last_close": 1221.0,
+      "52w_high": 1611.8,
+      "52w_high_date": "2026-01-05",
+      "52w_low": 1152.2,
+      "52w_low_date": "2026-10-13",
+      "position_in_range_pct": 14.97,
+      "from_52w_high_pct": -24.25,
+      "from_52w_low_pct": 5.97,
+      "trading_days": 244
+    },
+    "moving_average::{\"days\":50,\"symbol\":\"HINDALCO\"}": {
+      "data": 915.7610000000001
+    },
+    "moving_average::{\"days\":200,\"symbol\":\"RELIANCE\"}": {
+      "data": 1307.778
+    },
+    "get_volatility::{\"days\":30,\"symbol\":\"TATASTEEL\"}": {
+      "symbol": "TATASTEEL",
+      "days_analysed": 29,
+      "daily_volatility_pct": 1.91,
+      "annualized_volatility_pct": 30.3,
+      "interpretation": "Moderate volatility"
+    },
+    "get_volume_analysis::{\"days\":30,\"symbol\":\"ICICIBANK\"}": {
+      "symbol": "ICICIBANK",
+      "days_analysed": 30,
+      "avg_volume": 12275150,
+      "max_volume": 22243169,
+      "min_volume": 5451873,
+      "last_volume": 9577197,
+      "last_vs_avg_pct": -21.98,
+      "volume_spike_days": 0,
+      "recent_5_days": [
+        {
+          "date": "2026-12-22",
+          "volume": 9565469,
+          "vs_avg_pct": -22.07,
+          "close": 1620.0,
+          "pct_change": -0.27
+        },
+        {
+          "date": "2026-12-23",
+          "volume": 8457398,
+          "vs_avg_pct": -31.1,
+          "close": 1632.1,
+          "pct_change": 0.75
+        },
+        {
+          "date": "2026-12-24",
+          "volume": 8030941,
+          "vs_avg_pct": -34.58,
+          "close": 1630.0,
+          "pct_change": -0.13
+        },
+        {
+          "date": "2026-12-28",
+          "volume": 5451873,
+          "vs_avg_pct": -55.59,
+          "close": 1646.0,
+          "pct_change": 0.98
+        },
+        {
+          "date": "2026-12-29",
+          "volume": 9577197,
+          "vs_avg_pct": -21.98,
+          "close": 1642.1,
+          "pct_change": -0.24
+        }
+      ]
+    },
+    "get_price_performance::{\"symbol\":\"INFY\"}": {
+      "symbol": "INFY",
+      "last_close": 1088.5,
+      "last_date": "2026-12-29",
+      "performance": {
+        "1W": {
+          "start_date": "2026-12-23",
+          "start_price": 1106.0,
+          "return_pct": -1.58
+        },
+        "1M": {
+          "start_date": "2026-11-30",
+          "start_price": 1184.4,
+          "return_pct": -8.1
+        },
+        "3M": {
+          "start_date": "2026-10-01",
+          "start_price": 1035.0,
+          "return_pct": 5.17
+        },
+        "6M": {
+          "start_date": "2026-07-03",
+          "start_price": 1047.2,
+          "return_pct": 3.94
+        },
+        "1Y": {
+          "start_date": "2025-12-30",
+          "start_price": 1621.6,
+          "return_pct": -32.87
+        }
+      }
+    },
+    "get_bulk_quote::{\"symbols\":[\"RELIANCE\",\"TCS\",\"INFY\"]}": {
+      "quotes": [
+        {
+          "symbol": "RELIANCE",
+          "close": 1221.0,
+          "open": 1231.0,
+          "high": 1231.0,
+          "low": 1212.8,
+          "prev_close": 1230.4,
+          "pct_change": -0.76,
+          "volume": 9867865,
+          "date": "2026-12-29"
+        },
+        {
+          "symbol": "TCS",
+          "close": 2470.7,
+          "open": 2475.0,
+          "high": 2496.0,
+          "low": 2444.9,
+          "prev_close": 2492.4,
+          "pct_change": -0.87,
+          "volume": 2253976,
+          "date": "2026-12-29"
+        },
+        {
+          "symbol": "INFY",
+          "close": 1088.5,
+          "open": 1091.0,
+          "high": 1092.5,
+          "low": 1077.1,
+          "prev_close": 1093.3,
+          "pct_change": -0.44,
+          "volume": 4099265,
+          "date": "2026-12-29"
+        }
+      ],
+      "count": 3
+    },
+    "get_top_movers::{\"date\":\"2024-12-31\",\"direction\":\"gain\",\"n\":5}": {
+      "date": "2024-12-31",
+      "requested_date": "2024-12-31",
+      "direction": "gainers",
+      "count": 5,
+      "stocks": [
+        {
+          "low": 283.78,
+          "pct_change": 106.16,
+          "high": 283.78,
+          "symbol": "WANBURY",
+          "close": 283.78,
+          "volume": 352421,
+          "prev_close": 137.65
+        },
+        {
+          "low": 1327.75,
+          "pct_change": 75.32,
+          "high": 1485.0,
+          "symbol": "UNIMECH",
+          "close": 1376.25,
+          "volume": 8420710,
+          "prev_close": 785.0
+        },
+        {
+          "low": 345.95,
+          "pct_change": 16.59,
+          "high": 407.8,
+          "symbol": "KIOCL",
+          "close": 400.3,
+          "volume": 4549028,
+          "prev_close": 343.35
+        },
+        {
+          "low": 237.76,
+          "pct_change": 15.01,
+          "high": 279.0,
+          "symbol": "APEX",
+          "close": 273.45,
+          "volume": 2111792,
+          "prev_close": 237.76
+        },
+        {
+          "low": 601.85,
+          "pct_change": 13.71,
+          "high": 694.95,
+          "symbol": "AVANTIFEED",
+          "close": 681.75,
+          "volume": 14840488,
+          "prev_close": 599.55
+        }
+      ]
+    },
+    "get_top_movers::{\"date\":\"2024-12-31\",\"direction\":\"loss\",\"n\":5}": {
+      "date": "2024-12-31",
+      "requested_date": "2024-12-31",
+      "direction": "losers",
+      "count": 5,
+      "stocks": [
+        {
+          "prev_close": 2.51,
+          "volume": 768663,
+          "close": 1.5,
+          "symbol": "MOKSH-RE",
+          "high": 1.9,
+          "pct_change": -40.24,
+          "low": 1.5
+        },
+        {
+          "prev_close": 0.83,
+          "volume": 252284,
+          "close": 0.66,
+          "symbol": "SIKKO-RE",
+          "high": 0.87,
+          "pct_change": -20.48,
+          "low": 0.66
+        },
+        {
+          "prev_close": 1985.0,
+          "volume": 22,
+          "close": 1600.0,
+          "symbol": "SFLZC26A",
+          "high": 1600.0,
+          "pct_change": -19.4,
+          "low": 1600.0
+        },
+        {
+          "prev_close": 1378.0,
+          "volume": 56,
+          "close": 1151.0,
+          "symbol": "737NTPC35C",
+          "high": 1151.0,
+          "pct_change": -16.47,
+          "low": 1151.0
+        },
+        {
+          "prev_close": 10.0,
+          "volume": 499,
+          "close": 9.0,
+          "symbol": "SFMP48GR",
+          "high": 9.11,
+          "pct_change": -10.0,
+          "low": 9.0
+        }
+      ]
+    },
+    "get_top_by_volume::{\"date\":\"2024-12-31\",\"n\":5,\"sortBy\":\"volume\"}": {
+      "date": "2024-12-31",
+      "requested_date": "2024-12-31",
+      "sort_by": "volume",
+      "count": 5,
+      "stocks": [
+        {
+          "series": "EQ",
+          "pct_change": 2.19,
+          "volume": 432275623,
+          "symbol": "IDEA",
+          "traded_value": 3390805260.09,
+          "close": 7.94
+        },
+        {
+          "series": "EQ",
+          "pct_change": -6.92,
+          "volume": 275650111,
+          "symbol": "EASEMYTRIP",
+          "traded_value": 4350406300.11,
+          "close": 15.86
+        },
+        {
+          "series": "EQ",
+          "pct_change": 2.1,
+          "volume": 82837891,
+          "symbol": "ITI",
+          "traded_value": 32484332948.9,
+          "close": 387.15
+        },
+        {
+          "series": "EQ",
+          "pct_change": 0.26,
+          "volume": 60378102,
+          "symbol": "YESBANK",
+          "traded_value": 1179635560.48,
+          "close": 19.59
+        },
+        {
+          "series": "EQ",
+          "pct_change": 9.17,
+          "volume": 58433455,
+          "symbol": "RITES",
+          "traded_value": 17150267087.1,
+          "close": 291.65
+        }
+      ]
+    },
+    "get_market_breadth::{\"date\":\"2024-12-31\"}": {
+      "date": "2024-12-31",
+      "total_stocks": 2916,
+      "advances": 1736,
+      "declines": 1108,
+      "unchanged": 72,
+      "ad_ratio": 1.57,
+      "total_volume": 3155260088
+    },
+    "get_market_mood::{\"date\":\"2024-12-31\"}": {
+      "date": "2024-12-31",
+      "benchmarks": {
+        "Nifty 50": {
+          "close": 23644.8,
+          "change_pct": 0.0
+        },
+        "Nifty Next 50": {
+          "close": 67988.35,
+          "change_pct": -0.11
+        },
+        "Nifty 500": {
+          "close": 22375.4,
+          "change_pct": 0.08
+        },
+        "NIFTY Midcap 100": {
+          "close": 57199.45,
+          "change_pct": 0.02
+        },
+        "NIFTY Smallcap 100": {
+          "close": 18769.2,
+          "change_pct": 0.69
+        }
+      },
+      "index_breadth": {
+        "up": 71,
+        "down": 36,
+        "unchanged": 3,
+        "up_pct": 64.5,
+        "reading": "broad advance",
+        "equity_indices": 110
+      },
+      "stock_breadth": {
+        "up": 1417,
+        "down": 836,
+        "unchanged": 23,
+        "up_pct": 62.3,
+        "reading": "broad advance",
+        "stocks": 2276
+      },
+      "india_vix": {
+        "level": 14.45,
+        "change_1d_pct": 3.4,
+        "vs_1w_ago": {
+          "change_pct": 9.64,
+          "base_level": 13.18,
+          "base_date": "2024-12-24",
+          "direction": "rising"
+        },
+        "vs_1m_ago": {
+          "change_pct": 0.14,
+          "base_level": 14.43,
+          "base_date": "2024-11-29",
+          "direction": "rising"
+        },
+        "range": {
+          "min": 13.0,
+          "max": 16.69,
+          "mean": 14.43,
+          "percentile": 47.5,
+          "window_from": "2024-10-07",
+          "window_to": "2024-12-31",
+          "trading_days": 59
+        }
+      },
+      "method": "index_breadth counts NSE equity indices by sign of NSE's published daily change. stock_breadth counts mainboard stocks (series EQ, BE, BZ) by close vs previous close. breadth reading: 'broad advance' when 60% or more rose, 'broad decline' when 40% or fewer rose, otherwise 'mixed'. india_vix changes compare the closing level with the last trading day on or before 1 week / 1 month earlier; percentile is the share of days in the window shown on which VIX closed lower. These are descriptive statistics, not a forecast."
+    },
+    "get_stock_vs_index::{\"date\":\"2024-12-31\",\"indexName\":\"Nifty 50\",\"months\":12,\"symbol\":\"RELIANCE\"}": {
+      "error": "Not enough overlapping history for RELIANCE and Nifty 50 over 12 month(s)",
+      "stock_data": "2023-12-26 to 2024-12-31",
+      "index_data": "2024-10-07 to 2024-12-31",
+      "needed_from": "2023-12-31"
+    },
+    "get_index_performance::{\"date\":\"2024-12-31\",\"indexName\":\"Nifty 50\"}": {
+      "index": "Nifty 50",
+      "date": "2024-12-31",
+      "close": 23644.8,
+      "returns": {
+        "1D": {
+          "return_pct": 0.0,
+          "points_change": -0.1,
+          "basis": "NSE published"
+        },
+        "1W": {
+          "return_pct": -0.35,
+          "base_date": "2024-12-24",
+          "base_close": 23727.65
+        },
+        "1M": {
+          "return_pct": -2.02,
+          "base_date": "2024-11-29",
+          "base_close": 24131.1
+        }
+      },
+      "unavailable_periods": {
+        "3M": "No data near 2024-09-30 (history for this index starts 2024-10-07)",
+        "6M": "No data near 2024-06-30 (history for this index starts 2024-10-07)",
+        "1Y": "No data near 2023-12-31 (history for this index starts 2024-10-07)",
+        "2Y": "No data near 2022-12-31 (history for this index starts 2024-10-07)"
+      },
+      "high_low_52w": {
+        "high": 25234.05,
+        "high_date": "2024-10-09",
+        "low": 23263.15,
+        "low_date": "2024-11-21",
+        "pct_below_high": -6.3,
+        "pct_above_low": 1.64,
+        "basis": "intraday high/low",
+        "window_from": "2024-10-07",
+        "window_to": "2024-12-31",
+        "trading_days": 59,
+        "complete_52_weeks": false
+      },
+      "method": "Period returns are close-to-close price change vs the last trading day on or before the period start (base_date). Not annualised. Dividends not included."
+    },
+    "get_index_valuation::{\"date\":\"2024-12-31\",\"indexName\":\"Nifty 50\",\"months\":24}": {
+      "index": "Nifty 50",
+      "date": "2024-12-31",
+      "close": 23644.8,
+      "pe": {
+        "current": 21.79,
+        "min": 21.49,
+        "min_date": "2024-11-21",
+        "max": 23.62,
+        "max_date": "2024-10-14",
+        "median": 22.55,
+        "mean": 22.52,
+        "percentile": 11.9,
+        "observations": 59
+      },
+      "pb": {
+        "current": 3.53,
+        "min": 3.5,
+        "min_date": "2024-11-21",
+        "max": 3.76,
+        "max_date": "2024-10-14",
+        "median": 3.63,
+        "mean": 3.63,
+        "percentile": 10.2,
+        "observations": 59
+      },
+      "div_yield_pct": {
+        "current": 1.27,
+        "min": 1.18,
+        "min_date": "2024-10-25",
+        "max": 1.36,
+        "max_date": "2024-11-19",
+        "median": 1.25,
+        "mean": 1.25,
+        "percentile": 62.7,
+        "observations": 59
+      },
+      "window_from": "2024-10-07",
+      "window_to": "2024-12-31",
+      "trading_days": 59,
+      "method": "Ratios are as published by NSE in the daily indices file. percentile = share of trading days in the window on which the ratio was lower than the current value. The window is limited to the dates shown; it is not a long-term valuation history."
+    },
+    "compare_indices::{\"date\":\"2024-12-31\",\"indexNames\":[\"Nifty 50\",\"Nifty Bank\",\"Nifty IT\"],\"months\":6}": {
+      "available_from": "2024-12-30",
+      "needed_from": "2024-06-30",
+      "error": "Not enough history for a 6-month comparison ending 2024-12-31"
+    },
+    "get_index_movers::{\"date\":\"2024-12-31\",\"n\":5,\"period\":\"1M\",\"scope\":\"equity\"}": {
+      "available_from": "2024-12-30",
+      "needed_from": "2024-11-30",
+      "error": "Not enough history for period 1M ending 2024-12-31"
+    },
+    "compare_stocks::{\"months\":6,\"symbols\":[\"TCS\",\"INFY\",\"WIPRO\"]}": {
+      "from_date": "2026-06-30",
+      "to_date": "2026-12-30",
+      "months": 6,
+      "stocks": [
+        {
+          "symbol": "TCS",
+          "start_price": 2031.5,
+          "end_price": 2470.7,
+          "return_pct": 21.62,
+          "max_drawdown": 17.84,
+          "trading_days": 125
+        },
+        {
+          "symbol": "INFY",
+          "start_price": 1000.4,
+          "end_price": 1088.5,
+          "return_pct": 8.81,
+          "max_drawdown": 16.69,
+          "trading_days": 125
+        },
+        {
+          "symbol": "WIPRO",
+          "start_price": 170.39,
+          "end_price": 183.18,
+          "return_pct": 7.51,
+          "max_drawdown": 16.89,
+          "trading_days": 125
+        }
+      ],
+      "best_performer": "TCS",
+      "worst_performer": "WIPRO"
+    },
+    "cm_get_stock_quote::{\"symbol\":\"RELIANCE\"}": {
+      "updatedAt": "2026-12-30T05:04:26.947534628Z",
+      "stock": {
+        "type": "CM",
+        "symbol": "RELIANCE",
+        "series": "EQ",
+        "openPrice": 1223.0,
+        "highPrice": 1231.9,
+        "lowPrice": 1218.3,
+        "preClosePrice": 1221.0,
+        "lastTradedPrice": 1229.3,
+        "indicativeClosePrice": 0.0,
+        "change": 7.8,
+        "perChange": 0.64,
+        "volume": 1649949,
+        "value": 202.63023669,
+        "fiftyTwoWeekHigh": 1611.8,
+        "fiftyTwoWeekLow": 1152.2,
+        "perChange30d": -11.18,
+        "latestTimestamp": "2026-12-30 10:33:27"
+      }
+    },
+    "cm_get_stock_quote::{\"symbol\":\"TCS\"}": {
+      "updatedAt": "2026-12-30T05:04:26.947534628Z",
+      "stock": {
+        "type": "CM",
+        "symbol": "TCS",
+        "series": "EQ",
+        "openPrice": 2483.1,
+        "highPrice": 2512.0,
+        "lowPrice": 2475.0,
+        "preClosePrice": 2470.7,
+        "lastTradedPrice": 2495.8,
+        "indicativeClosePrice": 0.0,
+        "change": 25.2,
+        "perChange": 1.02,
+        "volume": 410941,
+        "value": 102.649363331,
+        "fiftyTwoWeekHigh": 3350.0,
+        "fiftyTwoWeekLow": 1976.8,
+        "perChange30d": -4.01,
+        "latestTimestamp": "2026-12-30 10:33:27"
+      }
+    },
+    "cm_get_index_quote::{\"indexName\":\"NIFTY 50\"}": {
+      "nseTimestamp": "30-Dec-2026 10:34:34",
+      "updatedAt": "2026-12-30T05:04:43.509269133Z",
+      "group": "derivatives",
+      "index": {
+        "indexName": "NIFTY 50",
+        "last": 25399.2,
+        "previousClose": 25274.85,
+        "change": 124.35,
+        "percChange": 0.49,
+        "open": 25322.3,
+        "high": 25496.3,
+        "low": 25284.8,
+        "yearHigh": 26373.2,
+        "yearLow": 22179.9,
+        "timeVal": "30-Dec-2026 10:34",
+        "comparisons": {
+          "oneWeekAgo": {
+            "baseDate": "23-Dec-2026",
+            "baseValue": 25526.0,
+            "changePct": -0.5
+          },
+          "oneMonthAgo": {
+            "baseDate": "27-Nov-2026",
+            "baseValue": 25607.2,
+            "changePct": -0.81
+          },
+          "oneYearAgo": {
+            "baseDate": "29-Dec-2025",
+            "baseValue": 25942.1,
+            "changePct": -2.09
+          }
+        }
+      }
+    },
+    "nse_get_market_movers::{\"indexName\":\"\",\"limit\":5}": {
+      "segment": "allSec",
+      "gainersUpdatedAt": "2026-12-30T05:03:16.964599278Z",
+      "losersUpdatedAt": "2026-12-30T05:03:17.481612073Z",
+      "gainers": [
+        {
+          "symbol": "CAMLIN-RE1",
+          "series": "BE",
+          "ltp": 0.04,
+          "prev_price": 0.03,
+          "net_price": 33.33,
+          "perChange": 33.33,
+          "trade_quantity": "2.38 K",
+          "turnover": "95.04"
+        },
+        {
+          "symbol": "SHEMAROO",
+          "series": "EQ",
+          "ltp": 77.95,
+          "prev_price": 64.96,
+          "net_price": 20,
+          "perChange": 20,
+          "trade_quantity": "53.71 K",
+          "turnover": "39.89 L"
+        },
+        {
+          "symbol": "HBSL",
+          "series": "EQ",
+          "ltp": 48.04,
+          "prev_price": 40.04,
+          "net_price": 19.98,
+          "perChange": 19.98,
+          "trade_quantity": "17.49 K",
+          "turnover": "8.32 L"
+        },
+        {
+          "symbol": "MASKINVEST",
+          "series": "EQ",
+          "ltp": 192.74,
+          "prev_price": 167.07,
+          "net_price": 15.36,
+          "perChange": 15.36,
+          "trade_quantity": "83.45 K",
+          "turnover": "1.60 Cr"
+        },
+        {
+          "symbol": "ARROWGREEN",
+          "series": "EQ",
+          "ltp": 785.8,
+          "prev_price": 687.35,
+          "net_price": 14.32,
+          "perChange": 14.32,
+          "trade_quantity": "22.41 L",
+          "turnover": "172.20 Cr"
+        }
+      ],
+      "losers": [
+        {
+          "symbol": "TFCILTD",
+          "series": "EQ",
+          "ltp": 124.53,
+          "prev_price": 155.66,
+          "net_price": -20,
+          "perChange": -20,
+          "trade_quantity": "66.61 L",
+          "turnover": "94.74 Cr"
+        },
+        {
+          "symbol": "SBC",
+          "series": "EQ",
+          "ltp": 62.72,
+          "prev_price": 78.39,
+          "net_price": -19.99,
+          "perChange": -19.99,
+          "trade_quantity": "91.50 L",
+          "turnover": "63.62 Cr"
+        },
+        {
+          "symbol": "PANORAMA",
+          "series": "EQ",
+          "ltp": 44.48,
+          "prev_price": 55.59,
+          "net_price": -19.99,
+          "perChange": -19.99,
+          "trade_quantity": "10.54 L",
+          "turnover": "5.03 Cr"
+        },
+        {
+          "symbol": "CUPID",
+          "series": "EQ",
+          "ltp": 322.4,
+          "prev_price": 379.3,
+          "net_price": -15,
+          "perChange": -15,
+          "trade_quantity": "208.70 L",
+          "turnover": "744.70 Cr"
+        },
+        {
+          "symbol": "AONESTEELS",
+          "series": "EQ",
+          "ltp": 423.8,
+          "prev_price": 482.15,
+          "net_price": -12.1,
+          "perChange": -12.1,
+          "trade_quantity": "9.38 L",
+          "turnover": "40.53 Cr"
+        }
+      ]
+    },
+    "nse_get_market_movers::{\"indexName\":\"NIFTY\",\"limit\":5}": {
+      "segment": "NIFTY",
+      "gainersUpdatedAt": "2026-12-30T05:03:25.261560115Z",
+      "losersUpdatedAt": "2026-12-30T05:03:30.430255883Z",
+      "gainers": [
+        {
+          "symbol": "TRENT",
+          "series": "EQ",
+          "ltp": 3338.4,
+          "prev_price": 3264,
+          "net_price": 2.28,
+          "perChange": 2.28,
+          "trade_quantity": "6.95 L",
+          "turnover": "232.07 Cr"
+        },
+        {
+          "symbol": "SBILIFE",
+          "series": "EQ",
+          "ltp": 1761.5,
+          "prev_price": 1724.5,
+          "net_price": 2.15,
+          "perChange": 2.15,
+          "trade_quantity": "1.54 L",
+          "turnover": "26.96 Cr"
+        },
+        {
+          "symbol": "INDIGO",
+          "series": "EQ",
+          "ltp": 5398.5,
+          "prev_price": 5300,
+          "net_price": 1.86,
+          "perChange": 1.86,
+          "trade_quantity": "4.04 L",
+          "turnover": "218.55 Cr"
+        },
+        {
+          "symbol": "KOTAKBANK",
+          "series": "EQ",
+          "ltp": 523.95,
+          "prev_price": 516,
+          "net_price": 1.54,
+          "perChange": 1.54,
+          "trade_quantity": "16.95 L",
+          "turnover": "88.57 Cr"
+        },
+        {
+          "symbol": "ADANIPORTS",
+          "series": "EQ",
+          "ltp": 1847.2,
+          "prev_price": 1820,
+          "net_price": 1.49,
+          "perChange": 1.49,
+          "trade_quantity": "4.15 L",
+          "turnover": "76.61 Cr"
+        }
+      ],
+      "losers": [
+        {
+          "symbol": "BSE",
+          "series": "EQ",
+          "ltp": 4162,
+          "prev_price": 4232.7,
+          "net_price": -1.67,
+          "perChange": -1.67,
+          "trade_quantity": "7.66 L",
+          "turnover": "321.37 Cr"
+        },
+        {
+          "symbol": "SHRIRAMFIN",
+          "series": "EQ",
+          "ltp": 846.25,
+          "prev_price": 852.6,
+          "net_price": -0.74,
+          "perChange": -0.74,
+          "trade_quantity": "8.09 L",
+          "turnover": "68.98 Cr"
+        },
+        {
+          "symbol": "HINDALCO",
+          "series": "EQ",
+          "ltp": 895.35,
+          "prev_price": 901.7,
+          "net_price": -0.7,
+          "perChange": -0.7,
+          "trade_quantity": "8.36 L",
+          "turnover": "75.18 Cr"
+        },
+        {
+          "symbol": "HDFCBANK",
+          "series": "EQ",
+          "ltp": 846.5,
+          "prev_price": 850.75,
+          "net_price": -0.5,
+          "perChange": -0.5,
+          "trade_quantity": "47.43 L",
+          "turnover": "403.40 Cr"
+        },
+        {
+          "symbol": "SUNPHARMA",
+          "series": "EQ",
+          "ltp": 2158.9,
+          "prev_price": 2167.5,
+          "net_price": -0.4,
+          "perChange": -0.4,
+          "trade_quantity": "5.08 L",
+          "turnover": "109.60 Cr"
+        }
+      ]
+    },
+    "cm_get_data_status::{}": {
+      "indices": {
+        "gainers": {
+          "available": true,
+          "lastCrawled": "2026-12-30T05:03:25.261560115Z"
+        },
+        "loosers": {
+          "available": true,
+          "lastCrawled": "2026-12-30T05:03:30.430255883Z"
+        }
+      },
+      "crawlIntervalMinutes": 5,
+      "redisTtlMinutes": 15
+    },
+    "get_cache_status::{}": {
+      "total_records": 3459268,
+      "total_evicted": 0,
+      "total_symbols": 7223,
+      "total_dates": 1232,
+      "cache_from": "2021-12-30",
+      "cache_to": "2026-12-29",
+      "retention_years": 5,
+      "cache_hits": 239098,
+      "cache_misses": 3145,
+      "hit_rate_pct": 98.7,
+      "load_time_ms": 23309,
+      "est_data_mb": 395.9,
+      "jvm_heap_used_mb": 1715,
+      "jvm_heap_max_mb": 4096,
+      "jvm_heap_free_mb": 738
+    }
+  }
+}
