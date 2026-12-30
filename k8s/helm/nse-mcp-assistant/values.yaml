@@ -1,0 +1,39 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/example/nse-mcp-assistant
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+env:
+  APP_ENV: production
+  LOG_JSON: "true"
+  NSE_MCP_BHAVCOPY_URL: https://mcp.nseindia.in/bhavcopy/cm/mcp
+  NSE_MCP_CMMKT_URL: https://mcp.nseindia.in/cmmkt/mcp
+  PRIMARY_LLM_PROVIDER: hf_router
+  PRIMARY_LLM_MODEL: meta-llama/Llama-3.3-70B-Instruct
+  SECONDARY_LLM_PROVIDER: hf_router
+  SECONDARY_LLM_MODEL: Qwen/Qwen2.5-72B-Instruct
+  REDIS_URL: redis://nse-redis:6379/0
+  QDRANT_URL: http://nse-qdrant:6333
+  STRICT_FAIL_CLOSED: "true"
+  OTEL_ENABLED: "true"
