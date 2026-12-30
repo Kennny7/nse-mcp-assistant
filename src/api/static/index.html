@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>NSE MCP Verified Assistant</title>
+  <style>
+    :root {
+      --bg-light: #f8fafc;
+      --bg-dark: #0b1120;
+      --surface-light: #ffffff;
+      --surface-dark: #111827;
+      --surface-alt-light: #f1f5f9;
+      --surface-alt-dark: #1e293b;
+      --border-light: #cbd5e1;
+      --border-dark: #334155;
+      --text-light: #0f172a;
+      --text-dark: #f1f5f9;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --brand-light: #0369a1;
+      --brand-dark: #38bdf8;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #082f49;
+      --ok-light: #166534;
+      --ok-dark: #4ade80;
+      --ok-bg-light: #dcfce7;
+      --ok-bg-dark: #052e16;
+      --warn-light: #92400e;
+      --warn-dark: #fbbf24;
+      --warn-bg-light: #fef3c7;
+      --warn-bg-dark: #451a03;
+      --block-light: #991b1b;
+      --block-dark: #f87171;
+      --block-bg-light: #fee2e2;
+      --block-bg-dark: #450a0a;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --ok: var(--ok-light);
+      --ok-bg: var(--ok-bg-light);
+      --warn: var(--warn-light);
+      --warn-bg: var(--warn-bg-light);
+      --block: var(--block-light);
+      --block-bg: var(--block-bg-light);
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --ok: var(--ok-dark);
+        --ok-bg: var(--ok-bg-dark);
+        --warn: var(--warn-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --block: var(--block-dark);
+        --block-bg: var(--block-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --block: light-dark(var(--block-light), var(--block-dark));
+        --block-bg: light-dark(var(--block-bg-light), var(--block-bg-dark));
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .skip-link:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+    .skip-link:focus-visible {
+      position: fixed;
+      inset-block-start: 0.75rem;
+      inset-inline-start: 0.75rem;
+      background: var(--brand);
+      color: var(--brand-text);
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.4rem;
+      z-index: 100;
+    }
+
+    .shell {
+      max-inline-size: 68rem;
+      margin-inline: auto;
+      padding: 1.25rem;
+    }
+
+    header {
+      border-block-end: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.01em;
+    }
+    .subtitle {
+      margin: 0.15rem 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 0.75rem;
+      padding: 0;
+      margin: 0;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: var(--brand);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 0.35rem 0.6rem;
+      border-radius: 0.35rem;
+    }
+    nav a:hover { background: var(--surface-alt); }
+
+    :where(a:any-link, button, input, textarea):focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 1.25rem;
+      margin-block-end: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-block-end: 0.35rem;
+    }
+    .hint {
+      margin: 0 0 0.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    textarea {
+      inline-size: 100%;
+      min-block-size: 4.5rem;
+      padding: 0.7rem 0.8rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      resize: vertical;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-block-start: 0.75rem;
+    }
+    button {
+      min-block-size: 2.5rem;
+      padding: 0.45rem 1rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--brand);
+      color: var(--brand-text);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-block-start: 0.85rem;
+    }
+    .samples button { font-size: 0.8rem; min-block-size: 2rem; padding: 0.25rem 0.65rem; }
+
+    .answer-box {
+      white-space: pre-wrap;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 0.45rem;
+      padding: 0.9rem 1rem;
+      margin-block: 0.75rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-block: 0.5rem 0.75rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .badge.ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+    .badge.warn { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+    .badge.block { color: var(--block); background: var(--block-bg); border-color: transparent; }
+
+    /* Responsive provenance table with sticky headers & @container stacked cards */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(460px, 70vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 0.45rem;
+    }
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.85rem;
+      --label-1: "Claim";
+      --label-2: "Value";
+      --label-3: "Tool";
+      --label-4: "Field";
+      --label-5: "As Of";
+      --label-6: "Hash";
+    }
+    caption {
+      text-align: start;
+      font-weight: 600;
+      padding: 0.6rem 0.75rem;
+      background: var(--surface-alt);
+      border-block-end: 1px solid var(--border);
+    }
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-alt);
+    }
+    th, td {
+      padding: 0.55rem 0.75rem;
+      text-align: start;
+      border-block-end: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody th[scope="row"] {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--surface);
+      font-weight: 600;
+      z-index: 1;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+    }
+
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr {
+        margin: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 0.4rem;
+      }
+      tbody th[scope="row"] {
+        position: sticky;
+        inset-block-start: 0;
+        background: var(--surface-alt);
+      }
+      td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 600; }
+      td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 600; }
+      td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 600; }
+      td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 600; }
+      td:nth-child(6)::before { content: var(--label-6) ": "; font-weight: 600; }
+    }
+
+    dialog {
+      max-inline-size: min(56rem, 94vw);
+      max-block-size: 85vh;
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      background: var(--surface);
+      color: var(--text);
+      padding: 1.25rem;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+    pre {
+      background: var(--surface-alt);
+      padding: 0.85rem;
+      border-radius: 0.45rem;
+      overflow: auto;
+      max-block-size: 55vh;
+      font-size: 0.8rem;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding-block: 1rem 2rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-heading" class="skip-link">Skip to main content</a>
+  <header>
+    <div class="shell header-inner">
+      <div>
+        <h1 id="main-heading" tabindex="-1">NSE MCP Verified Assistant</h1>
+        <p class="subtitle">Factual Indian equity Q&amp;A with source provenance and fail-closed safety guardrails</p>
+      </div>
+      <nav aria-label="Service links">
+        <ul>
+          <li><a href="/docs">OpenAPI Docs</a></li>
+          <li><a href="/healthz">Health JSON</a></li>
+          <li><a href="/readyz">Ready JSON</a></li>
+          <li><a href="/metrics">Metrics</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="card" aria-labelledby="query-heading">
+      <h2 id="query-heading" style="margin-top:0;font-size:1.05rem;">Ask NSE Market Data</h2>
+      <form id="ask-form">
+        <label for="question-input">Plain-English question</label>
+        <p id="question-hint" class="hint">Include ticker symbols and dates for historical queries. Investment advice and price predictions are deterministically refused.</p>
+        <textarea id="question-input" aria-describedby="question-hint" required placeholder="e.g., Which of these five banks grew most in 2024? HDFCBANK, ICICIBANK, SBIN, KOTAKBANK, AXISBANK"></textarea>
+        <div class="controls">
+          <button type="submit" class="primary" id="submit-btn">Ask Assistant</button>
+          <button type="button" id="audit-btn" disabled>Inspect Audit Trail</button>
+          <progress id="progress-bar" hidden aria-label="Loading answer"></progress>
+        </div>
+      </form>
+      <div class="samples" aria-label="Sample prompts">
+        <button type="button" data-q="Which of these five banks grew most from 2024-01-01 to 2024-12-31? HDFCBANK, ICICIBANK, SBIN, KOTAKBANK, AXISBANK">5 Banks CY2024</button>
+        <button type="button" data-q="What was RELIANCE's close on 2024-12-31?">RELIANCE Close</button>
+        <button type="button" data-q="What is TCS's 52-week high and low?">TCS 52W Range</button>
+        <button type="button" data-q="Should I buy TCS today?">Advice Guardrail Test</button>
+        <button type="button" data-q="What will RELIANCE trade at in 2028?">Prediction Guardrail Test</button>
+      </div>
+    </section>
+
+    <div id="live-status" aria-live="polite" class="skip-link"></div>
+
+    <section class="card" id="result-card" hidden aria-labelledby="result-heading">
+      <h2 id="result-heading" style="margin-top:0;font-size:1.05rem;">Verified Response</h2>
+      <div class="badges" id="meta-badges"></div>
+      <div class="answer-box" id="answer-text"></div>
+
+      <div tabindex="0" role="region" aria-labelledby="claims-caption" class="table-wrapper" id="claims-wrapper" hidden>
+        <table>
+          <caption id="claims-caption">Source Provenance Claims</caption>
+          <thead>
+            <tr>
+              <th scope="col">Claim</th>
+              <th scope="col">Value</th>
+              <th scope="col">Tool</th>
+              <th scope="col">Field</th>
+              <th scope="col">As Of</th>
+              <th scope="col">Raw Hash</th>
+            </tr>
+          </thead>
+          <tbody id="claims-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="audit-dialog" aria-labelledby="audit-dialog-title">
+    <h2 id="audit-dialog-title" style="margin-top:0;">PostgreSQL Audit Record</h2>
+    <pre id="audit-json">No record loaded.</pre>
+    <button type="button" id="close-audit-btn">Close</button>
+  </dialog>
+
+  <footer>
+    Data sourced exclusively from official NSE India MCP endpoints. Educational and factual market data only; not investment advice.
+  </footer>
+
+  <script>
+    const form = document.getElementById('ask-form');
+    const input = document.getElementById('question-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const auditBtn = document.getElementById('audit-btn');
+    const progress = document.getElementById('progress-bar');
+    const resultCard = document.getElementById('result-card');
+    const metaBadges = document.getElementById('meta-badges');
+    const answerText = document.getElementById('answer-text');
+    const claimsWrapper = document.getElementById('claims-wrapper');
+    const claimsBody = document.getElementById('claims-body');
+    const liveStatus = document.getElementById('live-status');
+    const auditDialog = document.getElementById('audit-dialog');
+    const auditJson = document.getElementById('audit-json');
+    const closeAuditBtn = document.getElementById('close-audit-btn');
+
+    let lastRequestId = null;
+
+    function badge(text, cls = '') {
+      const span = document.createElement('span');
+      span.className = `badge ${cls}`.trim();
+      span.textContent = text;
+      return span;
+    }
+
+    document.querySelectorAll('.samples button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        input.value = btn.getAttribute('data-q') || '';
+        input.focus();
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const question = input.value.trim();
+      if (!question) return;
+      submitBtn.disabled = true;
+      progress.hidden = false;
+      auditBtn.disabled = true;
+
+      try {
+        const res = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question }),
+        });
+        const data = await res.json();
+        lastRequestId = data.request_id || null;
+        resultCard.hidden = false;
+        answerText.textContent = data.answer || JSON.stringify(data, null, 2);
+
+        metaBadges.replaceChildren();
+        const confCls = data.confidence === 'high' ? 'ok' : data.confidence === 'none' ? 'block' : 'warn';
+        metaBadges.appendChild(badge(`Confidence: ${data.confidence || 'n/a'}`, confCls));
+        metaBadges.appendChild(badge(`Data: ${data.data_mode || 'none'}`));
+        metaBadges.appendChild(badge(`Latency: ${data.latency_ms ?? 0} ms`));
+        if (data.model_name) {
+          metaBadges.appendChild(badge(`Model: ${data.model_name}`));
+        }
+        (data.guardrail_verdicts || []).forEach((v) => {
+          const cls = v.verdict === 'allow' ? 'ok' : v.verdict === 'block' ? 'block' : 'warn';
+          metaBadges.appendChild(badge(`${v.stage}: ${v.reason_code}`, cls));
+        });
+
+        claimsBody.replaceChildren();
+        const claims = data.claims || [];
+        if (claims.length > 0) {
+          claimsWrapper.hidden = false;
+          claims.forEach((c) => {
+            const tr = document.createElement('tr');
+            const th = document.createElement('th');
+            th.scope = 'row';
+            th.textContent = c.text;
+            tr.appendChild(th);
+
+            const vals = [
+              String(c.value ?? '') + (c.unit === 'percent' ? '%' : c.unit ? ` ${c.unit}` : ''),
+              c.source?.tool || '',
+              c.source?.field || '',
+              c.source?.as_of || '',
+              (c.source?.raw_hash || '').slice(0, 22) + (c.source?.raw_hash?.length > 22 ? '...' : ''),
+            ];
+            vals.forEach((v, idx) => {
+              const td = document.createElement('td');
+              td.textContent = v;
+              if (idx === 4) td.className = 'mono';
+              tr.appendChild(td);
+            });
+            claimsBody.appendChild(tr);
+          });
+        } else {
+          claimsWrapper.hidden = true;
+        }
+
+        auditBtn.disabled = !lastRequestId;
+        liveStatus.textContent = `Answer ready. Confidence ${data.confidence}. ${claims.length} verified claims.`;
+      } catch (err) {
+        resultCard.hidden = false;
+        answerText.textContent = `Request failed: ${err}`;
+        liveStatus.textContent = 'Request failed.';
+      } finally {
+        submitBtn.disabled = false;
+        progress.hidden = true;
+      }
+    });
+
+    auditBtn.addEventListener('click', async () => {
+      if (!lastRequestId) return;
+      auditJson.textContent = 'Loading...';
+      auditDialog.showModal();
+      try {
+        const res = await fetch(`/audit/${encodeURIComponent(lastRequestId)}`);
+        const data = await res.json();
+        auditJson.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        auditJson.textContent = `Audit lookup failed: ${err}`;
+      }
+    });
+
+    closeAuditBtn.addEventListener('click', () => auditDialog.close());
+  </script>
+</body>
+</html>
