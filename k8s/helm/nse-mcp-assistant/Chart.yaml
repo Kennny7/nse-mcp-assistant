@@ -1,0 +1,6 @@
+apiVersion: v2
+name: nse-mcp-assistant
+description: Provenance-verified NSE MCP Q&A Assistant Helm chart
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
