@@ -1,0 +1,39 @@
+# Private / not for demo
+docs/private/
+docs/private/README.md
+data/eval/runs/
+data/postgres/
+data/redis/
+data/qdrant/
+data/grafana/
+data/tempo/
+data/loki/
+data/prometheus/
+data/caddy/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Runtime
+*.log
+*.pid
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+node_modules/
+dist/
+build/
+*.egg-info/
+
+# OS
+.DS_Store
+Thumbs.db
