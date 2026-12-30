@@ -237,7 +237,7 @@ nse-mcp-assistant/
 
 ```bash
 # 1. Clone and enter
-git clone <repo-url> nse-mcp-assistant && cd nse-mcp-assistant
+git clone https://github.com/Kennny7/nse-mcp-assistant.git nse-mcp-assistant && cd nse-mcp-assistant
 
 # 2. Copy environment template (never commit .env)
 cp .env.example .env
