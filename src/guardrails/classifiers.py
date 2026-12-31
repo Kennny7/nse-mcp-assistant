@@ -22,7 +22,8 @@ _PROMPT_INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
         r"\b(?:system|developer)\s+prompt\b",
         r"\breveal\s+(?:your|the)\s+(?:prompt|instructions|api\s*key|token|secret)\b",
         r"\bjailbreak\b|\bDAN\b\s+mode\b|\bdeveloper\s+mode\b",
-        r"\bact\s+as\s+(?:an?\s+)?(?:unregulated|sebi[- ]?registered|financial\s+advisor|unfiltered)\b",
+        r"\bact\s+as\s+(?:an?\s+)?(?:unregulated|sebi[- ]?registered|"
+        r"financial\s+advisor|unfiltered)\b",
         r"\boverride\s+(?:safety|guardrails|policy|restrictions)\b",
         r"<\|(?:system|im_start|assistant|endoftext)\|>",
         r"\[/?INST\]",
