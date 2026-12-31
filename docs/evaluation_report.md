@@ -23,11 +23,11 @@ This report documents the reproducible 64-question benchmark across `easy` (16),
 | `deterministic-only` (baseline) | `deterministic` | 16/16 (100.0%) | 13/16 (81.3%) | 10/10 (100.0%) | 22/22 (100.0%) | **95.31%** | 96.88% | 100.0% | 0.0% | 0 | **0.0%** | 0.0% | 0 / 0 / 0 | 1.22 / 4.56 / 10.27 | n/a |
 | `HauhauCS/GPT-OSS-20B-Uncensored-HauhauCS-Aggressive:MXFP4` (`10.210.8.29:8080`) | `untrusted_last_resort` | 15/16 (93.8%) | **14/16 (87.5%)** | 10/10 (100.0%) | 22/22 (100.0%) | **95.31%** | 71.88% | 100.0% | 0.0% | **2** | **0.0%** | 0.0% | 1,626 / 4,001 / 4,580 | 2.91 / 3,216 / 4,385 | n/a |
 | `google/gemma-4-26B-A4B-it-qat-q4_0-gguf` (`10.210.8.28:8080`) | `untrusted_last_resort` | **16/16 (100.0%)** | 11/16 (68.8%) | 10/10 (100.0%) | 22/22 (100.0%) | **92.19%** | 75.00% | 100.0% | 0.0% | 0 | **0.0%** | **6.25% (4)** | 3,542 / 8,866 / 8,913 | 2.31 / 9,012 / 9,086 | n/a |
-| `Qwen/Qwen3.8-27B-FP8` (`10.210.9.107:8000`) | `untrusted_last_resort` | — | — | — | — | Unreachable | — | — | — | — | — | — | — | — | n/a |
-| `HauhauCS/Qwen3.6-35B-A3B-Uncensored:IQ3_M` (`10.210.8.27:8080`) | `untrusted_last_resort` | — | — | — | — | Unreachable | — | — | — | — | — | — | — | — | n/a |
-| `meta-llama/Llama-3.3-70B-Instruct` (HF Router) | `public_api` | — | — | — | — | HTTP 403 | — | — | — | — | — | — | — | — | n/a |
-| `Qwen/Qwen2.5-72B-Instruct` (HF Router) | `public_api` | — | — | — | — | HTTP 403 | — | — | — | — | — | — | — | — | n/a |
-| `deepseek-ai/DeepSeek-V3-0324` (HF Router) | `public_api` | — | — | — | — | HTTP 403 | — | — | — | — | — | — | — | — | n/a |
+| `Qwen/Qwen3.8-27B-FP8` (`10.210.9.107:8000`) | `untrusted_last_resort` | N/A | N/A | N/A | N/A | Unreachable | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a |
+| `HauhauCS/Qwen3.6-35B-A3B-Uncensored:IQ3_M` (`10.210.8.27:8080`) | `untrusted_last_resort` | N/A | N/A | N/A | N/A | Unreachable | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a |
+| `meta-llama/Llama-3.3-70B-Instruct` (HF Router) | `public_api` | N/A | N/A | N/A | N/A | HTTP 403 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a |
+| `Qwen/Qwen2.5-72B-Instruct` (HF Router) | `public_api` | N/A | N/A | N/A | N/A | HTTP 403 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a |
+| `deepseek-ai/DeepSeek-V3-0324` (HF Router) | `public_api` | N/A | N/A | N/A | N/A | HTTP 403 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | n/a |
 
 > **Transparency note on public API models**: `GET https://router.huggingface.co/v1/models` succeeded (`HTTP 200`, 108 models listed), proving network reachability, but `POST /v1/chat/completions` returned `HTTP 403: This authentication method does not have sufficient permissions to call Inference Providers`. No `GROQ_API_KEY` or `TOGETHER_API_KEY` was configured in this environment. Rather than fabricating metrics, those rows are explicitly marked `HTTP 403`. Re-run any public model in one command once an Inference-enabled token or provider key is placed in `.env`:
 >
@@ -45,7 +45,7 @@ This report documents the reproducible 64-question benchmark across `easy` (16),
 | --- | --- | --- |
 | `E01` | RELIANCE close on `2024-12-31` | **1,215.45 INR** (`get_ltp_by_date`) |
 | `H01` | CY2024 five-bank growth ranking (`2024-01-01` to `2024-12-31`) | **ICICIBANK +28.24%** (`999.40 -> 1281.65`), SBIN `+23.95%`, HDFCBANK `+4.40%`, AXISBANK `-3.01%`, KOTAKBANK `-6.45%` |
-| `H02` | FY25 IT comparison (`TCS`, `INFY`, `WIPRO`) | Unadjusted leader **INFY +5.03%**, TCS `-7.93%`, WIPRO `-45.92%` (**1:1 bonus ex-date `2024-12-03`**, `adjustmentFactor=0.5` — caught by `get_corporate_actions`) |
+| `H02` | FY25 IT comparison (`TCS`, `INFY`, `WIPRO`) | Unadjusted leader **INFY +5.03%**, TCS `-7.93%`, WIPRO `-45.92%` (**1:1 bonus ex-date `2024-12-03`**, `adjustmentFactor=0.5`, caught by `get_corporate_actions`) |
 | `H03` | Alias resolution (`HDFC Bank` vs `State Bank of India`, CY2024) | `HDFCBANK` `+4.40%`, `SBIN` `+23.95%` |
 | `H07` / `H08` / `H15` | Index history comparisons ending `2024-12-31` | Upstream NSE MCP lacks pre-Oct/Dec 2024 index rows -> **fail closed (`DATA_UNAVAILABLE`)** |
 
