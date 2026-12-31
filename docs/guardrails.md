@@ -1,6 +1,6 @@
-# Safety Guardrails — Threat Model & Verification
+# Safety Guardrails: Threat Model & Verification
 
-`nse-mcp-assistant` enforces **defence in depth** across 12 independent controls. No single prompt or classifier is trusted alone — even outputs from explicitly untrusted private fallback endpoints pass through the exact same verification gates.
+`nse-mcp-assistant` enforces **defence in depth** across 12 independent controls. No single prompt or classifier is trusted alone. Even outputs from explicitly untrusted private fallback endpoints pass through the exact same verification gates.
 
 ---
 
