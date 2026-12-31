@@ -68,7 +68,7 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     app_name: str = "nse-mcp-assistant"
-    app_host: str = "0.0.0.0"
+    app_host: str = "0.0.0.0"  # noqa: S104
     app_port: int = 8000
     log_level: str = "INFO"
     log_json: bool = True
