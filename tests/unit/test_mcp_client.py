@@ -105,7 +105,8 @@ async def test_mcp_call_retries_and_logs_error_provenance(exc: Exception) -> Non
 
     with (
         patch("src.mcp_client.client.streamable_http.streamable_http_client", side_effect=exc),
-        patch("src.mcp_client.client.asyncio.sleep", new=AsyncMock()),pytest.raises(MCPClientError)
+        patch("src.mcp_client.client.asyncio.sleep", new=AsyncMock()),
+        pytest.raises(MCPClientError),
     ):
         await mgr.call_tool(
             "req-err", "get_ltp_by_date", {"symbol": "RELIANCE", "date": "2024-12-31"}
