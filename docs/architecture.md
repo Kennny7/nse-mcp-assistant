@@ -137,7 +137,7 @@ flowchart LR
 - Each endpoint is attempted **at most once per request**.
 - Transient errors (`Timeout`, `429`, `502`, `503`, `504`, connection errors) retry with jittered exponential backoff within the per-endpoint timeout cap. Client errors (`400`, `401`, `403`, `404`) never retry and immediately move down the chain.
 - A background probe task pings `/v1/models` every `30s` and updates Redis health/cooldown hashes surfaced on `GET /healthz`.
-- Responses from private fallback endpoints are treated identically as **untrusted text** — never executed, never trusted for policy decisions, and always checked by output + numeric guardrails.
+- Responses from private fallback endpoints are treated identically as **untrusted text**: never executed, never trusted for policy decisions, and always checked by output + numeric guardrails.
 
 ---
 
