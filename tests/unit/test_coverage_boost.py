@@ -137,7 +137,9 @@ async def test_orchestrator_catches_hallucinated_number_and_output_advice() -> N
 
         async def generate(self, prompt: str, **kwargs: object) -> LLMResponse:
             return LLMResponse(
-                content="RELIANCE closed at 1215.45 INR on 2024-12-31. You should buy RELIANCE now!",
+                content=(
+                    "RELIANCE closed at 1215.45 INR on 2024-12-31. You should buy RELIANCE now!"
+                ),
                 provider="mock",
                 model="mock-advisor",
                 endpoint_id=self.spec.endpoint_id,
@@ -358,7 +360,8 @@ async def test_router_probe_all_health_snapshot_and_postgres_repo_mocked() -> No
             raise AssertionError("not called")
 
         async def probe(self, timeout_s: float = 5.0) -> tuple[bool, float | None, str | None]:
-            return (self.spec.endpoint_id == "ok1", 4.2, None if self.spec.endpoint_id == "ok1" else "down")
+            ok = self.spec.endpoint_id == "ok1"
+            return (ok, 4.2, None if ok else "down")
 
     router = FallbackLLMRouter(
         [ep_ok, ep_bad],
@@ -374,7 +377,9 @@ async def test_router_probe_all_health_snapshot_and_postgres_repo_mocked() -> No
 
     # Worker group helper handles BUSYGROUP idempotently
     fake_redis = AsyncMock()
-    fake_redis.xgroup_create.side_effect = RuntimeError("BUSYGROUP Consumer Group name already exists")
+    fake_redis.xgroup_create.side_effect = RuntimeError(
+        "BUSYGROUP Consumer Group name already exists"
+    )
     await _ensure_group(fake_redis, "eval:jobs", "eval-workers")
 
     # PostgresAuditRepository write paths with mocked async session context
@@ -388,7 +393,15 @@ async def test_router_probe_all_health_snapshot_and_postgres_repo_mocked() -> No
     pg_repo = PostgresAuditRepository(fake_db)
     await pg_repo.save_question("r1", "test question", "127.0.0.1")
     await pg_repo.save_provenance(
-        "r1", "https://mcp", "get_ltp_by_date", {"symbol": "TCS"}, {}, {"data": 4000}, 200, 12.0, "sha256:x"
+        "r1",
+        "https://mcp",
+        "get_ltp_by_date",
+        {"symbol": "TCS"},
+        {},
+        {"data": 4000},
+        200,
+        12.0,
+        "sha256:x",
     )
     await pg_repo.save_guardrail_verdict(
         "r1",
@@ -455,4 +468,3 @@ async def test_manifest_cache_and_generic_analytics_coverage() -> None:
         ],
     )
     assert "BONUS" in b_ca.deterministic_answer
-
