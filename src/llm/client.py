@@ -146,7 +146,7 @@ class OpenAICompatibleLLMClient:
     def _headers(self) -> dict[str, str]:
         headers = {"Content-Type": "application/json"}
         secret = self.spec.api_key.get_secret_value().strip()
-        if secret and secret != "not-needed":
+        if secret and secret != "not-needed":  # noqa: S105
             headers["Authorization"] = f"Bearer {secret}"
         return headers
 
@@ -365,7 +365,7 @@ class OpenAICompatibleLLMClient:
             elapsed_ms = round((time.perf_counter() - start) * 1000.0, 2)
             if 200 <= resp.status_code < 300:
                 return True, elapsed_ms, None
-            # Auth-gated public endpoints may return 401 on unauthenticated GET or if key lacks scope
+            # Auth-gated endpoints may return 401 without a valid key or Inference scope.
             return False, elapsed_ms, f"HTTP {resp.status_code}"
         except Exception as exc:
             return False, None, redact_text(f"{type(exc).__name__}: {exc}")
