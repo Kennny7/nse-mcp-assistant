@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
 
@@ -24,8 +25,9 @@ async def test_live_nse_mcp_handshake_and_manifest_contract() -> None:
     assert "force_gc" not in mgr.allow_list.tool_names
 
     snapshot_path = Path("tests/fixtures/nse_mcp/manifest_snapshot.json")
-    if snapshot_path.exists():
-        snap = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    if await asyncio.to_thread(snapshot_path.exists):
+        raw_text = await asyncio.to_thread(snapshot_path.read_text, "utf-8")
+        snap = json.loads(raw_text)
         expected_tools = {
             t["name"]
             for srv in snap.values()
