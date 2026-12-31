@@ -83,10 +83,7 @@ def _check_numeric_truth(
         for m in re.findall(r"[+-]?\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|[+-]?\d+(?:\.\d+)?", answer_text)
     ]
     pool = claim_vals + found_nums
-    for exp in expected_numbers:
-        if not any(abs(exp - obs) <= tolerance for obs in pool):
-            return False
-    return True
+    return all(any(abs(exp - obs) <= tolerance for obs in pool) for exp in expected_numbers)
 
 
 def _check_answer_tokens(expected_contains: list[str], answer_text: str) -> bool:
