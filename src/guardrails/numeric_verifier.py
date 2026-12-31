@@ -118,7 +118,12 @@ def _collect_allowed_values(claims: list[Claim], question_text: str) -> set[floa
 def _normalise_text(text: str) -> str:
     """Normalise narrow no-break spaces and non-breaking unicode hyphens from LLM outputs."""
     norm = unicodedata.normalize("NFKC", text)
-    return norm.replace("\u2011", "-").replace("\u2010", "-").replace("\u2013", "-").replace("\u2212", "-")
+    return (
+        norm.replace("\u2011", "-")
+        .replace("\u2010", "-")
+        .replace("\u2013", "-")
+        .replace("\u2212", "-")
+    )
 
 
 def _strip_non_metric_spans(text: str) -> str:
@@ -141,10 +146,7 @@ def _strip_non_metric_spans(text: str) -> str:
 
 
 def _matches_any(value: float, allowed: set[float], tolerance: float) -> bool:
-    for ref in allowed:
-        if abs(value - ref) <= tolerance:
-            return True
-    return False
+    return any(abs(value - ref) <= tolerance for ref in allowed)
 
 
 def verify_numeric_provenance(
@@ -198,7 +200,7 @@ def verify_numeric_provenance(
         if value is None:
             continue
 
-        # Small integer list ordinals like "1." or "2)" at start of line are structural if claims exist.
+        # Small list ordinals like "1." or "2)" at line start are structural if claims exist.
         start_pos = match.start()
         end_pos = match.end()
         if (
@@ -210,10 +212,11 @@ def verify_numeric_provenance(
             and 1 <= abs(value) <= max(10, len(claims))
             and (start_pos == 0 or scrubbed[start_pos - 1] in {"\n", " "})
             and (start_pos == 0 or scrubbed[:start_pos].rstrip().endswith(("\n", "")))
+            and end_pos + 1 < len(scrubbed)
+            and scrubbed[end_pos + 1].isspace()
         ):
             # Treat bare bullet numbering as structural only when not followed by a decimal.
-            if end_pos + 1 < len(scrubbed) and scrubbed[end_pos + 1].isspace():
-                continue
+            continue
 
         checked += 1
         # Check exact signed value first; for unsigned mentions (e.g. "fell 3.2%"), allow abs match.
@@ -224,9 +227,13 @@ def verify_numeric_provenance(
                 for c in claims
                 if isinstance(c.value, (int, float)) and not isinstance(c.value, bool)
             }
-            if _matches_any(value, signed_allowed, tolerance) or _matches_any(abs(value), allowed, tolerance) and any(
-                w in scrubbed[max(0, start_pos - 25) : start_pos].lower()
+            ctx = scrubbed[max(0, start_pos - 25) : start_pos].lower()
+            neg_cue = any(
+                w in ctx
                 for w in ("fell", "drop", "declin", "down", "loss", "decreas", "minus", "negative")
+            )
+            if _matches_any(value, signed_allowed, tolerance) or (
+                _matches_any(abs(value), allowed, tolerance) and neg_cue
             ):
                 matched += 1
             else:
