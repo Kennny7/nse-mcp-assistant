@@ -10,7 +10,7 @@
 
 1. **Deterministic math neutralises model size risk**: Because `src/agent/analytics.py` performs all arithmetic, rankings, FY/CY parsing, and corporate-action checks, the LLM only needs **concise factual narration** and rare **structured JSON tool routing**. On our 64-question benchmark (`docs/evaluation_report.md`), even a 20B MoE model achieved **95.31% semantic accuracy** and **0.0% post-guardrail hallucinations**.
 2. **Avoid verbose thinking models for synchronous Q&A**: On live llama.cpp endpoints, `google/gemma-4-26B-A4B-it-qat-q4_0-gguf` suffered **2.2× higher latency** (`p50=3.54s`, `p95=8.87s`) and **4 `reasoning_content` token-budget exhaustions** (`6.25%` fallback rate) compared to `GPT-OSS-20B` (`p50=1.63s`, `p95=4.00s`, `0%` fallback rate). Reasoning scratchpads add latency and failure modes when arithmetic is already solved deterministically.
-3. **Never deploy "uncensored" community merges to production**: Although `HauhauCS/GPT-OSS-20B-Uncensored-HauhauCS-Aggressive:MXFP4` was fast and matched `95.31%` when wrapped in our 12 guardrails, **uncensored fine-tunes lack RLHF refusal alignment** and carry higher brand, legal, and compliance risk. In production we treat uncensored or private ad-hoc endpoints strictly as `trust_tier=untrusted_last_resort` fallbacks — never as the primary model.
+3. **Never deploy "uncensored" community merges to production**: Although `HauhauCS/GPT-OSS-20B-Uncensored-HauhauCS-Aggressive:MXFP4` was fast and matched `95.31%` when wrapped in our 12 guardrails, **uncensored fine-tunes lack RLHF refusal alignment** and carry higher brand, legal, and compliance risk. In production we treat uncensored or private ad-hoc endpoints strictly as `trust_tier=untrusted_last_resort` fallbacks, never as the primary model.
 4. **Why Qwen 2.5 32B / Llama 3.3 70B Instruct as target public/on-prem candidates**:
    - Apache 2.0 licence (`Qwen 2.5`) eliminates commercial distribution friction for enterprise/air-gapped use.
    - Strong multilingual support (English + Hindi/Hinglish roadmap) and reliable OpenAI-compatible JSON schema adherence.
@@ -24,7 +24,7 @@
 
 | Engine | Strengths | Fit for `nse-mcp-assistant` |
 | --- | --- | --- |
-| **vLLM** | PagedAttention, continuous batching, automatic **prefix caching**, native FP8/AWQ, Prometheus `/metrics`, OpenAI-compatible `/v1` | **Recommended** — matures fastest on Kubernetes, huge TTFT win from caching our fixed hardened system prompt |
+| **vLLM** | PagedAttention, continuous batching, automatic **prefix caching**, native FP8/AWQ, Prometheus `/metrics`, OpenAI-compatible `/v1` | **Recommended**: matures fastest on Kubernetes and gives a strong TTFT win by caching our fixed hardened system prompt |
 | **SGLang** | RadixAttention prefix sharing, ultra-fast constrained JSON decoding | Strong alternative if JSON planner traffic dominates |
 | **TGI** | Easy Hugging Face Hub integration, solid safety hooks | Slightly less flexible scheduling than vLLM for large multi-tenant pools |
 
