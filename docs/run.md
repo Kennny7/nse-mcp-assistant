@@ -1,4 +1,4 @@
-# Run Guide — Ordered Commands
+# Run Guide: Ordered Commands
 
 This guide takes you from a clean machine to a verified, running `nse-mcp-assistant` stack with exact ordered commands.
 
