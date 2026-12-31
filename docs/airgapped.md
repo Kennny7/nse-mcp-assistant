@@ -2,7 +2,7 @@
 
 This document defines the end-to-end **design** for deploying `nse-mcp-assistant` inside an air-gapped enterprise network (no direct outbound internet from serving pods). Every stage maintains cryptographic integrity, auditability, and market-data provenance.
 
-> Design document only — no air-gapped hardware build is required for the local Docker evaluation stack.
+> Design document only. No air-gapped hardware build is required for the local Docker evaluation stack.
 
 ---
 
@@ -106,7 +106,7 @@ Because `mcp.nseindia.in` is internet-facing, an air-gapped deployment **cannot 
    - Receiver validates signature, schema version, row-count anomaly bounds (reject if symbol count drops >5% day-over-day), and checksum before atomic cutover.
 4. **Internal NSE MCP Mirror**:
    - Exposes the **exact same MCP Streamable HTTP tool signatures** (`bhavcopy/cm/mcp` and `cmmkt/mcp`) backed by internal PostgreSQL 16 partitions.
-   - Serving pods require zero code changes — only `NSE_MCP_BHAVCOPY_URL` and `NSE_MCP_CMMKT_URL` point to `https://mcp-mirror.internal/...`.
+   - Serving pods require zero code changes: only `NSE_MCP_BHAVCOPY_URL` and `NSE_MCP_CMMKT_URL` point to `https://mcp-mirror.internal/...`.
 5. **Validity Window & Staleness Guard**:
    - Every mirrored snapshot carries `as_of` and `max_staleness_hours` (e.g., 24h on trading days for EOD; 15m for live snapshot mirror).
    - If the latest verified bundle exceeds the validity window, `nse-mcp-assistant` explicitly surfaces a staleness banner or fails closed (`DATA_STALE`) rather than silently serving old quotes as "current".
