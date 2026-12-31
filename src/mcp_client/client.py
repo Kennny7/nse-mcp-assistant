@@ -144,20 +144,25 @@ class NSEMCPManager:
                         timeout=httpx2.Timeout(self._settings.nse_mcp_timeout_s, read=45.0),
                         headers={"User-Agent": _USER_AGENT},
                     )
-                    async with http_client:
-                        async with streamable_http.streamable_http_client(
+                    async with (
+                        http_client,
+                        streamable_http.streamable_http_client(
                             url, http_client=http_client
-                        ) as streams:
-                            read, write = streams[0], streams[1]
-                            async with ClientSession(read, write) as session:
-                                init = await session.initialize()
-                                tools_res = await session.list_tools()
+                        ) as streams,
+                    ):
+                        read, write = streams[0], streams[1]
+                        async with ClientSession(read, write) as session:
+                            init = await session.initialize()
+                            tools_res = await session.list_tools()
                 else:
-                    async with sse.sse_client(
-                        url,
-                        headers={"User-Agent": _USER_AGENT},
-                        timeout=self._settings.nse_mcp_timeout_s,
-                    ) as (read, write), ClientSession(read, write) as session:
+                    async with (
+                        sse.sse_client(
+                            url,
+                            headers={"User-Agent": _USER_AGENT},
+                            timeout=self._settings.nse_mcp_timeout_s,
+                        ) as (read, write),
+                        ClientSession(read, write) as session,
+                    ):
                         init = await session.initialize()
                         tools_res = await session.list_tools()
 
@@ -359,9 +364,7 @@ class NSEMCPManager:
     async def _invoke_replay(self, tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         """Lookup fixture payload in offline replay fallback mode (clearly labelled)."""
         raw_blob = self._replay_fixtures.get("responses", {})
-        fixture_map = (
-            raw_blob.get("responses", raw_blob) if isinstance(raw_blob, dict) else {}
-        )
+        fixture_map = raw_blob.get("responses", raw_blob) if isinstance(raw_blob, dict) else {}
         # Deterministic key lookup: tool::sorted-args, then tool::symbol, then tool name.
         arg_sig = json.dumps(arguments, sort_keys=True, separators=(",", ":"))
         exact_key = f"{tool_name}::{arg_sig}"
@@ -422,9 +425,12 @@ class NSEMCPManager:
                     timeout=httpx2.Timeout(self._settings.nse_mcp_timeout_s, read=45.0),
                     headers={"User-Agent": _USER_AGENT},
                 )
-                async with http_client, streamable_http.streamable_http_client(
-                    entry.server_url, http_client=http_client
-                ) as streams:
+                async with (
+                    http_client,
+                    streamable_http.streamable_http_client(
+                        entry.server_url, http_client=http_client
+                    ) as streams,
+                ):
                     read, write = streams[0], streams[1]
                     async with ClientSession(read, write) as session:
                         await session.initialize()
