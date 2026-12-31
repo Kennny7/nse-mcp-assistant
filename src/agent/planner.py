@@ -1,4 +1,4 @@
-"""Deterministic query planner mapping plain-English NSE questions to allow-listed MCP tool calls."""
+"""Deterministic planner mapping plain-English NSE questions to allow-listed MCP tool calls."""
 
 from __future__ import annotations
 
@@ -114,7 +114,9 @@ def build_query_plan(question: str, reference_date_str: str | None = None) -> Qu
         return QueryPlan(
             intent="clarification",
             clarification_code="CONTRADICTORY_QUERY",
-            clarification_detail="Specify one metric (for example, highest intraday high or lowest close).",
+            clarification_detail=(
+                "Specify one metric (for example, highest intraday high or lowest close)."
+            ),
         )
 
     sym_res = resolve_symbols(question)
@@ -618,7 +620,9 @@ def build_query_plan(question: str, reference_date_str: str | None = None) -> Qu
                 intent="clarification",
                 symbols=[sym],
                 clarification_code="MISSING_DATE",
-                clarification_detail=f"Specify a trading date (YYYY-MM-DD) or ask for {sym}'s live/latest quote.",
+                clarification_detail=(
+                    f"Specify a trading date (YYYY-MM-DD) or ask for {sym}'s live/latest quote."
+                ),
             )
         return QueryPlan(
             intent="bulk_quote",
@@ -637,7 +641,10 @@ def build_query_plan(question: str, reference_date_str: str | None = None) -> Qu
         return QueryPlan(
             intent="clarification",
             clarification_code="CLARIFICATION_REQUIRED",
-            clarification_detail="Include the exact NSE symbol(s) (e.g., RELIANCE, HDFCBANK, TCS) and date or period.",
+            clarification_detail=(
+                "Include the exact NSE symbol(s) (e.g., RELIANCE, HDFCBANK, TCS) "
+                "and date or period."
+            ),
             needs_llm_planner=True,
         )
 
