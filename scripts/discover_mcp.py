@@ -44,7 +44,8 @@ async def raw_probe(name: str, url: str) -> None:
         try:
             r = await client.post(url, json=payload, headers=headers)
             print(
-                f"HTTP {r.status_code} | CT={r.headers.get('content-type')} | SID={r.headers.get('mcp-session-id')}"
+                f"HTTP {r.status_code} | CT={r.headers.get('content-type')} "
+                f"| SID={r.headers.get('mcp-session-id')}"
             )
             print("Body[:600]:", r.text[:600])
         except Exception as exc:
@@ -57,43 +58,40 @@ async def sdk_probe(name: str, url: str) -> dict[str, Any]:
         timeout=httpx2.Timeout(30.0, read=60.0),
         headers={"User-Agent": "nse-mcp-assistant/0.1.0"},
     )
-    async with http_client:
-        async with streamable_http.streamable_http_client(url, http_client=http_client) as streams:
-            read, write = streams[0], streams[1]
-            async with ClientSession(read, write) as session:
-                init = await session.initialize()
-                tools_res = await session.list_tools()
-                tools_data = []
-                for t in tools_res.tools:
-                    schema = (
-                        getattr(t, "input_schema", None) or getattr(t, "inputSchema", None) or {}
-                    )
-                    tools_data.append(
-                        {
-                            "name": t.name,
-                            "description": t.description,
-                            "inputSchema": schema,
-                        }
-                    )
-                info = getattr(init, "server_info", None) or getattr(init, "serverInfo", None)
-                proto = getattr(init, "protocol_version", None) or getattr(
-                    init, "protocolVersion", ""
+    async with (
+        http_client,
+        streamable_http.streamable_http_client(url, http_client=http_client) as streams,
+    ):
+        read, write = streams[0], streams[1]
+        async with ClientSession(read, write) as session:
+            init = await session.initialize()
+            tools_res = await session.list_tools()
+            tools_data = []
+            for t in tools_res.tools:
+                schema = getattr(t, "input_schema", None) or getattr(t, "inputSchema", None) or {}
+                tools_data.append(
+                    {
+                        "name": t.name,
+                        "description": t.description,
+                        "inputSchema": schema,
+                    }
                 )
-                print(
-                    f"Server: {info.name} v{info.version} | Protocol: {proto} | Tools: {len(tools_data)}"
-                )
-                for td in tools_data:
-                    first = (
-                        (td["description"] or "").splitlines()[0][:120] if td["description"] else ""
-                    )
-                    print(f"  - {td['name']}: {first}")
-                return {
-                    "server_name": info.name,
-                    "server_version": info.version,
-                    "protocol_version": str(proto),
-                    "url": url,
-                    "tools": tools_data,
-                }
+            info = getattr(init, "server_info", None) or getattr(init, "serverInfo", None)
+            proto = getattr(init, "protocol_version", None) or getattr(init, "protocolVersion", "")
+            print(
+                f"Server: {info.name} v{info.version} "
+                f"| Protocol: {proto} | Tools: {len(tools_data)}"
+            )
+            for td in tools_data:
+                first = (td["description"] or "").splitlines()[0][:120] if td["description"] else ""
+                print(f"  - {td['name']}: {first}")
+            return {
+                "server_name": info.name,
+                "server_version": info.version,
+                "protocol_version": str(proto),
+                "url": url,
+                "tools": tools_data,
+            }
 
 
 async def probe_private() -> None:
@@ -147,8 +145,8 @@ async def main() -> None:
             out[name] = {"error": _unwrap_exc(exc)}
 
     out_path = Path("data/mcp_manifest_snapshot.json")
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    await asyncio.to_thread(out_path.parent.mkdir, parents=True, exist_ok=True)
+    await asyncio.to_thread(out_path.write_text, json.dumps(out, indent=2), "utf-8")
     await probe_private()
 
 
