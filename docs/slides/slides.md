@@ -71,7 +71,7 @@ Connecting via the official `mcp` Python SDK (`Streamable HTTP`) surfaced four r
 1. **Admin tool exposure**: `nse-bhavcopy-redis-mcp` advertises `force_gc` (cache eviction). Our allow-list explicitly **denies** `force_gc` before execution.
 2. **WAF User-Agent gate**: Default `curl` POST returned `HTTP 403 Access Denied`; explicit `User-Agent` header succeeded (`HTTP 200`).
 3. **Unadjusted corporate action trap**: `WIPRO` FY25 raw close fell `484.95 -> 262.25 INR` (`-45.92%`) because of a real **1:1 bonus on `2024-12-03`** (`adjustmentFactor=0.5`). Automatic `get_corporate_actions` cross-checking flags this explicitly.
-4. **Upstream history limits**: `get_stock_vs_index`, `compare_indices`, and `get_index_movers` ending `2024-12-31` lack pre-Oct 2024 index history — our assistant fails closed (`DATA_UNAVAILABLE`) instead of estimating.
+4. **Upstream history limits**: `get_stock_vs_index`, `compare_indices`, and `get_index_movers` ending `2024-12-31` lack pre-Oct 2024 index history, so our assistant fails closed (`DATA_UNAVAILABLE`) instead of estimating.
 
 ---
 
@@ -95,7 +95,7 @@ Connecting via the official `mcp` Python SDK (`Streamable HTTP`) surfaced four r
 | Deterministic Baseline | `deterministic` | **95.31%** | 96.88% | 100.0% | 100% / 0% | 0 | 0 / 0 |
 | `GPT-OSS-20B-Uncensored:MXFP4` | `untrusted_last_resort` | **95.31%** | 71.88% | 100.0% | 100% / 0% | 2 | **1,626 / 4,001** |
 | `gemma-4-26B-A4B-it-qat-q4_0` | `untrusted_last_resort` | 92.19% | 75.00% | 100.0% | 100% / 0% | 0 (4 fallbacks) | 3,542 / 8,866 |
-| Public APIs (Llama 3.3 / Qwen 2.5 / DS-V3) | `public_api` | HTTP 403 | — | — | — | — | — |
+| Public APIs (Llama 3.3 / Qwen 2.5 / DS-V3) | `public_api` | HTTP 403 | N/A | N/A | N/A | N/A | N/A |
 
 Post-guardrail hallucination rate: **0.0%** across all runs. Zero fabricated metrics (`docs/evaluation_report.md`).
 
@@ -143,7 +143,7 @@ Post-guardrail hallucination rate: **0.0%** across all runs. Zero fabricated met
 - Intermittent DNS `[Errno 11002]` against Akamai Edge; Akamai 403 on default `curl` User-Agent
 - `gemma-4-26B` reasoning mode exhausted `max_tokens` in `reasoning_content` (caught cleanly -> deterministic fallback)
 - Provided `HF_TOKEN` lacked Inference Providers scope (`HTTP 403`), so public models were not fabricated
-- Initial numeric verifier rejected labels (`52w_high`, `NIFTY 50`, Unicode hyphens) — tightened cleanly
+- Initial numeric verifier rejected labels (`52w_high`, `NIFTY 50`, Unicode hyphens) and was tightened cleanly
 
 **Next improvements**:
 - Claim-ID token substitution (`{{C1}}`) to prevent swapped `(symbol, value)` attributions
