@@ -243,18 +243,21 @@ def resolve_symbols(text: str) -> SymbolResolution:
     ambiguous: dict[str, list[str]] = {}
     for term, candidates in AMBIGUOUS_TERMS.items():
         pattern = re.compile(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])")
-        if pattern.search(masked):
-            # Only flag if none of the specific candidate tickers were already resolved.
-            if not any(c in found for c in candidates):
-                ambiguous[term] = list(candidates)
+        # Only flag if none of the specific candidate tickers were already resolved.
+        if pattern.search(masked) and not any(c in found for c in candidates):
+            ambiguous[term] = list(candidates)
 
     # 4. Detect unknown uppercase ticker-like tokens if nothing resolved yet (e.g. "FOOBARCORP").
     if not found and not ambiguous:
         for match in _TICKER_TOKEN_RE.finditer(text):
             tok = match.group(1)
-            if tok not in _STOPWORDS and len(tok) >= 3 and not tok.startswith(("FY", "CY")):
-                # Keep unknown uppercase symbol candidate so MCP can report not_found explicitly.
-                if re.match(r"^[A-Z]{3,12}$", tok):
-                    add_unique(tok)
+            # Keep unknown uppercase symbol candidate so MCP can report not_found explicitly.
+            if (
+                tok not in _STOPWORDS
+                and len(tok) >= 3
+                and not tok.startswith(("FY", "CY"))
+                and re.match(r"^[A-Z]{3,12}$", tok)
+            ):
+                add_unique(tok)
 
     return SymbolResolution(symbols=found, ambiguous=ambiguous, explicit_tickers=explicit)
