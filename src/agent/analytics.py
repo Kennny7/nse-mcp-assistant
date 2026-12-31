@@ -220,7 +220,8 @@ def build_analytics(intent: str, tool_results: list[dict[str, Any]]) -> Analytic
             lines.append("Ranking (best to worst):")
             for rank, (sym, pct, s_val, e_val, s_asof, e_asof) in enumerate(ranked, start=1):
                 lines.append(
-                    f"{rank}. {sym}: {pct:+.2f}% ({s_val} INR on {s_asof} to {e_val} INR on {e_asof})"
+                    f"{rank}. {sym}: {pct:+.2f}% "
+                    f"({s_val} INR on {s_asof} to {e_val} INR on {e_asof})"
                 )
         failed_syms = [s.symbol for s in bundle.symbol_status if s.status != "ok"]
         if failed_syms:
@@ -584,9 +585,7 @@ def _build_generic_claims(
                     )
                 )
                 if not events:
-                    summary_lines.append(
-                        f"No corporate actions found for {sym or 'the symbol'}."
-                    )
+                    summary_lines.append(f"No corporate actions found for {sym or 'the symbol'}.")
                 else:
                     summary_lines.append(
                         f"Corporate actions for {sym or 'the symbol'} ({len(events)} events):"
@@ -603,9 +602,7 @@ def _build_generic_claims(
                                     source=_source(res, "exDate", ex_d),
                                 )
                             )
-                            summary_lines.append(
-                                f"- {ex_d}: {ev.get('actionType', 'OTHER')}"
-                            )
+                            summary_lines.append(f"- {ex_d}: {ev.get('actionType', 'OTHER')}")
             continue
 
         as_of_label = f" (as of {as_of})" if as_of else ""
