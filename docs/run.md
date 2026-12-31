@@ -18,7 +18,7 @@ This guide takes you from a clean machine to a verified, running `nse-mcp-assist
 
 ```bash
 # 1. Clone and enter repository
-git clone <repo-url> nse-mcp-assistant && cd nse-mcp-assistant
+git clone https://github.com/Kennny7/nse-mcp-assistant.git nse-mcp-assistant && cd nse-mcp-assistant
 
 # 2. Copy env template and configure secrets (never commit .env)
 cp .env.example .env
