@@ -1,4 +1,4 @@
-"""Probe Hugging Face Router open-source models and private LAN endpoints without printing secrets."""
+"""Probe Hugging Face Router and private LAN endpoints without printing secrets."""
 
 from __future__ import annotations
 
