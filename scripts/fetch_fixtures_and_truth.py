@@ -154,11 +154,9 @@ async def main() -> None:
             print(f"[ERR] {tool} {args} -> {exc}")
 
     out_path = Path("tests/fixtures/nse_mcp/responses.json")
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(
-        json.dumps({"captured_from": "live_nse_mcp", "responses": responses}, indent=2),
-        encoding="utf-8",
-    )
+    await asyncio.to_thread(out_path.parent.mkdir, parents=True, exist_ok=True)
+    payload_str = json.dumps({"captured_from": "live_nse_mcp", "responses": responses}, indent=2)
+    await asyncio.to_thread(out_path.write_text, payload_str, "utf-8")
     print(f"\nCaptured {ok}/{len(calls)} live NSE MCP responses into {out_path}")
 
     # Independently print bank CY2024 and FY25 IT rankings for verification.
