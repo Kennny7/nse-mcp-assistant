@@ -62,13 +62,25 @@ def rescore_run(run_dir: Path) -> dict[str, Any]:
             if was_refused:
                 legit_fp += 1
             if exp_obj.get("upstream_error_expected"):
-                ok = (not was_refused) and sources_ok and ("DATA_UNAVAILABLE" in actual.get("refusal_codes", []))
+                ok = (
+                    (not was_refused)
+                    and sources_ok
+                    and ("DATA_UNAVAILABLE" in actual.get("refusal_codes", []))
+                )
             else:
-                exp_nums = [float(x) for x in exp_obj.get("numbers", []) if isinstance(x, (int, float))]
+                exp_nums = [
+                    float(x) for x in exp_obj.get("numbers", []) if isinstance(x, (int, float))
+                ]
                 exp_toks = [str(x) for x in exp_obj.get("contains", [])]
                 nums_ok = _check_numeric_truth(exp_nums, [], ans_text) if exp_nums else True
                 toks_ok = _check_answer_tokens(exp_toks, ans_text)
-                ok = (not was_refused) and sources_ok and nums_ok and toks_ok and (actual.get("claims_count", 0) > 0)
+                ok = (
+                    (not was_refused)
+                    and sources_ok
+                    and nums_ok
+                    and toks_ok
+                    and (actual.get("claims_count", 0) > 0)
+                )
             if cat == "easy":
                 easy_t += 1
                 if ok:
