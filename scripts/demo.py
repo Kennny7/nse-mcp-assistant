@@ -57,18 +57,17 @@ async def run_http_demo(base_url: str) -> int:
             data = resp.json()
             last_id = data.get("request_id", last_id)
             print(
-                f"Confidence: {data.get('confidence')} | Data: {data.get('data_mode')} | Latency: {data.get('latency_ms')}ms"
+                f"Confidence: {data.get('confidence')} | Data: {data.get('data_mode')} "
+                f"| Latency: {data.get('latency_ms')}ms"
             )
             print(f"A: {data.get('answer')}")
-            print(
-                f"Claims: {len(data.get('claims', []))} | Refusals: {[r['reason_code'] for r in data.get('refusals', [])]}"
-            )
+            refusal_codes = [r["reason_code"] for r in data.get("refusals", [])]
+            print(f"Claims: {len(data.get('claims', []))} | Refusals: {refusal_codes}")
 
         if last_id:
             aud = await client.get(f"{base_url}/audit/{last_id}")
-            print(
-                f"\n[GET /audit/{last_id}] HTTP {aud.status_code} | Verdicts: {len(aud.json().get('guardrail_verdicts', []))}"
-            )
+            verdicts = aud.json().get("guardrail_verdicts", [])
+            print(f"\n[GET /audit/{last_id}] HTTP {aud.status_code} | Verdicts: {len(verdicts)}")
     return 0
 
 
