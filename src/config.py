@@ -72,7 +72,10 @@ class Settings(BaseSettings):
     app_port: int = 8000
     log_level: str = "INFO"
     log_json: bool = True
-    cors_origins: str = "http://localhost:8000,http://localhost:8080"
+    cors_origins: str = (
+        "http://localhost:8000,http://localhost:8080,"
+        "http://localhost:4200,tauri://localhost,http://tauri.localhost"
+    )
 
     # Stateful infrastructure (no embedded databases permitted)
     database_url: str = "postgresql+asyncpg://nse:nse_dev_password@localhost:5432/nse_assistant"
