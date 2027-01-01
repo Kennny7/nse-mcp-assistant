@@ -1,0 +1,206 @@
+:host {
+  display: block;
+  block-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.term-shell {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+  background: var(--bg-panel);
+  border-block-start: 1px solid var(--border);
+}
+
+.term-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 30px;
+  padding: 0 8px 0 6px;
+  background: var(--bg-chrome);
+  border-block-end: 1px solid var(--border-subtle);
+  flex: none;
+  overflow-x: auto;
+}
+
+.term-left,
+.term-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.term-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.term-count {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.term-filters {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.f-chip {
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.f-chip:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.f-chip.active {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.term-ms {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.term-link {
+  font-size: 11px;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 2px 5px;
+}
+
+.term-link:hover {
+  text-decoration: underline;
+}
+
+.term-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  padding: 6px 10px 10px;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.term-empty {
+  padding: 12px 6px;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.trace-row {
+  display: grid;
+  grid-template-columns: 32px 128px minmax(0, 1fr) 64px;
+  gap: 8px;
+  align-items: start;
+  padding: 4px 6px;
+  border-radius: 3px;
+  border-inline-start: 2px solid transparent;
+}
+
+.trace-row:hover {
+  background: var(--bg-hover);
+}
+
+.trace-row[data-status="warn"] { border-inline-start-color: var(--warn); }
+.trace-row[data-status="block"] { border-inline-start-color: var(--err); }
+.trace-row[data-status="ok"] { border-inline-start-color: var(--ok); }
+.trace-row[data-status="skip"] { opacity: 0.72; }
+
+.t-num { color: var(--text-subtle); }
+
+.t-stage {
+  font-weight: 600;
+  color: var(--accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.t-stage[data-cat="mcp"] { color: var(--ok); }
+.t-stage[data-cat="math"] { color: var(--accent); }
+.t-stage[data-cat="llm"] { color: var(--warn); }
+.t-stage[data-cat="safety"] { color: var(--text-muted); }
+
+.t-main { min-inline-size: 0; }
+
+.t-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+  word-break: break-word;
+}
+
+.t-toggle {
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-editor);
+  color: var(--text-muted);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.t-formula {
+  margin-block-start: 2px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  display: inline-block;
+  max-inline-size: 100%;
+  word-break: break-word;
+}
+
+.t-json {
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  font-size: 10.5px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.t-dur {
+  text-align: end;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
