@@ -1,0 +1,96 @@
+<section class="term-shell" aria-label="Execution Trace Terminal">
+  <header class="term-bar">
+    <div class="term-left">
+      <button
+        type="button"
+        class="term-tab"
+        aria-current="true"
+        (click)="toggleCollapse.emit()"
+        title="Collapse or restore trace panel"
+      >
+        <span class="dot" [class.dot-ok]="steps().length > 0" [class.dot-accent]="steps().length === 0"></span>
+        <span>{{ label() }}</span>
+        <span class="term-count mono">{{ steps().length }}</span>
+      </button>
+
+      @if (!collapsed()) {
+        <div class="term-filters" role="group" aria-label="Filter trace stages">
+          <button type="button" class="f-chip" [class.active]="activeFilter() === 'all'" (click)="setFilter('all')">All</button>
+          <button type="button" class="f-chip" [class.active]="activeFilter() === 'mcp'" (click)="setFilter('mcp')">MCP</button>
+          <button type="button" class="f-chip" [class.active]="activeFilter() === 'math'" (click)="setFilter('math')">Math</button>
+          <button type="button" class="f-chip" [class.active]="activeFilter() === 'llm'" (click)="setFilter('llm')">LLM</button>
+          <button type="button" class="f-chip" [class.active]="activeFilter() === 'safety'" (click)="setFilter('safety')">Safety</button>
+        </div>
+      }
+    </div>
+
+    <div class="term-actions">
+      @if (steps().length > 0) {
+        <span class="mono term-ms">{{ totalMs() | number: '1.1-2' }} ms</span>
+      }
+      <a class="term-link" [href]="lokiUrl()" target="_blank" rel="noopener noreferrer" title="Raw container logs live in Grafana Loki">
+        Loki logs -&gt;
+      </a>
+      <button type="button" class="icon-btn" title="Clear trace" aria-label="Clear trace" (click)="clearTrace.emit()">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 4h10M6 4V2.5h4V4M5 4l.6 9.5h4.8L11 4"/>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" [title]="expanded() ? 'Restore height' : 'Maximize panel'" [attr.aria-label]="expanded() ? 'Restore height' : 'Maximize panel'" (click)="toggleExpand.emit()">
+        @if (expanded()) {
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4 10l4-4 4 4"/>
+          </svg>
+        } @else {
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4 6l4 4 4-4"/>
+          </svg>
+        }
+      </button>
+      <button type="button" class="icon-btn" [title]="collapsed() ? 'Expand panel' : 'Collapse panel'" [attr.aria-label]="collapsed() ? 'Expand panel' : 'Collapse panel'" (click)="toggleCollapse.emit()">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path [attr.d]="collapsed() ? 'M4 10l4-4 4 4' : 'M4 12h8'"/>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" title="Close trace panel" aria-label="Close trace panel" (click)="closePanel.emit()">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 4l8 8M12 4l-8 8"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  @if (!collapsed()) {
+    <div class="term-body mono">
+      @if (filteredSteps().length === 0) {
+        <div class="term-empty">
+          Submit a query in Assistant or run a case in Test Mode to inspect the live pipeline steps (sanitisation, MCP fetch, formulas, verification, and verdicts). Raw container logs are intentionally left in Grafana Loki.
+        </div>
+      } @else {
+        @for (step of filteredSteps(); track step.step) {
+          <div class="trace-row" [attr.data-status]="step.status">
+            <span class="t-num">#{{ step.step }}</span>
+            <span class="t-stage" [attr.data-cat]="categoryOf(step.stage)">{{ step.stage }}</span>
+            <div class="t-main">
+              <div class="t-summary">
+                <span>{{ step.summary }}</span>
+                @if (hasDetail(step)) {
+                  <button type="button" class="t-toggle" (click)="toggleStepDetail(step.step)">
+                    {{ expandedStepIds().has(step.step) ? 'hide' : 'detail' }}
+                  </button>
+                }
+              </div>
+              @if (step.formula) {
+                <div class="t-formula">formula: {{ step.formula }}</div>
+              }
+              @if (expandedStepIds().has(step.step)) {
+                <pre class="t-json">{{ formatDetail(step.detail) }}</pre>
+              }
+            </div>
+            <span class="t-dur">{{ step.duration_ms | number: '1.1-2' }}ms</span>
+          </div>
+        }
+      }
+    </div>
+  }
+</section>
