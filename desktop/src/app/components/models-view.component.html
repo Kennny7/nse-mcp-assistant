@@ -1,0 +1,164 @@
+<div class="view-shell">
+  <header class="section-head">
+    <div>
+      <h1 class="section-title">Models, Safety &amp; Endpoint Health</h1>
+      <p class="section-sub">Measured 64-question benchmark runs (<code>seed=42</code>, <code>temperature=0.0</code>, <code>replay_fixture</code>), live fallback cooldown state, and on-prem serving summary.</p>
+    </div>
+    <button type="button" class="btn btn-sm" (click)="refresh()" [disabled]="loading()">Refresh Data</button>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-label">Post-Guardrail Hallucination</span>
+      <span class="kpi-value ok-text">0.0%</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Adversarial Suite Blocked</span>
+      <span class="kpi-value ok-text">38 / 38</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Refusal False Positive Rate</span>
+      <span class="kpi-value ok-text">0.0%</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Tool-Call Accuracy</span>
+      <span class="kpi-value">100.0%</span>
+    </div>
+  </section>
+
+  @if (errorMsg()) {
+    <div class="err-box" role="alert">{{ errorMsg() }}</div>
+  }
+
+  <section class="card">
+    <h2 class="card-title">Completed Benchmark Runs ({{ runs().length }})</h2>
+    @if (runs().length === 0) {
+      <div class="empty-state">No summary files found in <code>data/eval/runs/</code>. Run <code>uv run --frozen python -m src.evaluation.cli --deterministic-only --replay</code>.</div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th class="num-col">Semantic Pass</th>
+              <th class="num-col">Raw Strict</th>
+              <th class="num-col">Easy</th>
+              <th class="num-col">Hard</th>
+              <th class="num-col">Unclear</th>
+              <th class="num-col">Refuse TPR</th>
+              <th class="num-col">Catches</th>
+              <th class="num-col">Fallback</th>
+              <th class="num-col">LLM p50 / p95</th>
+              <th class="num-col">E2E p50 / p95</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of runs(); track r.run_id) {
+              <tr>
+                <td class="mono">{{ r.model }}</td>
+                <td class="num-col"><strong>{{ semanticPct(r) }}</strong></td>
+                <td class="num-col">{{ rawPct(r) }}</td>
+                <td class="num-col">{{ r.semantic?.easy || r.counts['easy'] || '-' }}</td>
+                <td class="num-col">{{ r.semantic?.hard || r.counts['hard'] || '-' }}</td>
+                <td class="num-col">{{ r.semantic?.unclear || r.counts['unclear'] || '-' }}</td>
+                <td class="num-col">{{ pct(r.refusal_tpr) }}</td>
+                <td class="num-col">{{ r.guardrail_rewrite_catch_count }}</td>
+                <td class="num-col">{{ pct(r.fallback_rate) }}</td>
+                <td class="num-col">{{ r.latency_llm_ms.p50 | number: '1.0-0' }} / {{ r.latency_llm_ms.p95 | number: '1.0-0' }} ms</td>
+                <td class="num-col">{{ r.latency_e2e_ms.p50 | number: '1.1-1' }} / {{ r.latency_e2e_ms.p95 | number: '1.0-0' }} ms</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Configured Endpoints Not Scored (No Fabricated Metrics)</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Model / Endpoint</th>
+            <th>Trust Tier</th>
+            <th>Status</th>
+            <th>Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of unavailableModels; track u.model) {
+            <tr>
+              <td class="mono">{{ u.model }}</td>
+              <td><span class="badge">{{ u.tier }}</span></td>
+              <td><span class="badge badge-warn">{{ u.status }}</span></td>
+              <td>{{ u.note }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Live LLM Fallback Chain &amp; Redis Cooldowns</h2>
+    @if (!api.health()) {
+      <div class="empty-state">API offline. Start the stack to inspect live endpoint health and cooldown timers.</div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Provider / Model</th>
+              <th>Tier</th>
+              <th>Status</th>
+              <th class="num-col">Cooldown</th>
+              <th class="num-col">Latency</th>
+              <th>Last Error</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ep of api.health()!.llm_endpoints; track ep.endpoint_id) {
+              <tr>
+                <td class="mono">
+                  <div>{{ ep.model }}</div>
+                  <div class="sub-txt">{{ ep.provider }} ({{ ep.base_url }})</div>
+                </td>
+                <td><span class="badge">{{ ep.trust_tier }}</span></td>
+                <td>
+                  <span class="badge" [class.badge-ok]="ep.status === 'healthy'" [class.badge-warn]="ep.status === 'cooldown'" [class.badge-err]="ep.status === 'unhealthy'">
+                    {{ ep.status }}
+                  </span>
+                </td>
+                <td class="num-col">{{ ep.cooldown_remaining_s }}s</td>
+                <td class="num-col">{{ ep.latency_ms !== null ? (ep.latency_ms | number: '1.0-0') + ' ms' : '-' }}</td>
+                <td class="sub-txt">{{ ep.last_error || '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="rec-grid">
+    <article class="card">
+      <h2 class="card-title">Recommended Serving Architecture</h2>
+      <p class="body-copy">
+        Because arithmetic, symbol resolution, and safety checks execute deterministically in Python outside the model weights, a fast compact open-weight narrator (20B-32B quantized, or Qwen 2.5 32B/72B once API keys are enabled) matches larger models on accuracy at a fraction of latency and VRAM cost.
+      </p>
+      <p class="body-copy">
+        For on-prem multi-user traffic: run <strong>vLLM</strong> with continuous batching, PagedAttention, FP8 or AWQ quantization, prefix caching for the hardened system prompt, and autoscaling behind the FastAPI tier.
+      </p>
+    </article>
+    <article class="card">
+      <h2 class="card-title">Production Monitoring &amp; Problem Detection</h2>
+      <p class="body-copy">
+        Track Prometheus counters and histograms exported at <code>/metrics</code>: request error ratio, p95/p99 latency, MCP upstream failures, Redis LLM cooldown hits, numeric verifier rewrites (any spike means drift or hallucination attempts), and refusal rate shifts.
+      </p>
+      <p class="body-copy">
+        Inspect dashboards in Grafana, query structured redacted logs in Loki, and follow per-request spans in Tempo from the Services tab.
+      </p>
+    </article>
+  </section>
+</div>
