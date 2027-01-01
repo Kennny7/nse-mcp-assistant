@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nse_dev_password}
       POSTGRES_DB: ${POSTGRES_DB:-nse_assistant}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
       - ./data/postgres:/var/lib/postgresql/data
     healthcheck:
@@ -26,7 +26,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes", "--save", "60", "100"]
     ports:
-      - "6379:6379"
+      - "${REDIS_HOST_PORT:-6379}:6379"
     volumes:
       - ./data/redis:/data
     healthcheck:
@@ -42,8 +42,8 @@ services:
     container_name: nse-qdrant
     restart: unless-stopped
     ports:
-      - "6333:6333"
-      - "6334:6334"
+      - "${QDRANT_HTTP_HOST_PORT:-6333}:6333"
+      - "${QDRANT_GRPC_HOST_PORT:-6334}:6334"
     volumes:
       - ./data/qdrant:/qdrant/storage
     healthcheck:
@@ -68,8 +68,14 @@ services:
       REDIS_URL: redis://redis:6379/0
       QDRANT_URL: http://qdrant:6333
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4317
+      API_HOST_PORT: ${API_HOST_PORT:-8000}
+      CADDY_HOST_PORT: ${CADDY_HOST_PORT:-8080}
+      GRAFANA_HOST_PORT: ${GRAFANA_HOST_PORT:-3000}
+      PROMETHEUS_HOST_PORT: ${PROMETHEUS_HOST_PORT:-9090}
+      TEMPO_HTTP_HOST_PORT: ${TEMPO_HTTP_HOST_PORT:-3200}
+      LOKI_HOST_PORT: ${LOKI_HOST_PORT:-3100}
     ports:
-      - "8000:8000"
+      - "${API_HOST_PORT:-8000}:8000"
     volumes:
       - ./data/eval/runs:/app/data/eval/runs
     depends_on:
@@ -125,7 +131,7 @@ services:
     container_name: nse-caddy
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "${CADDY_HOST_PORT:-8080}:8080"
     volumes:
       - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./data/caddy:/data
