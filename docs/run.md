@@ -7,14 +7,54 @@ This guide takes you from a clean machine to a verified, running `nse-mcp-assist
 ## Prerequisites
 
 - Docker Desktop (or Docker Engine + Compose v2) with at least 4 GB RAM allocated
-- Python 3.11+ (or `uv`) for running local tests/CLI benchmarks
+- Python 3.11+ (with `uv`) for running local tests/CLI benchmarks
+- Node.js 20+ and npm (for the Angular workbench UI in `desktop/` and optional Marp PDF export)
 - Git
-- Optional: `kubectl` and `helm` for validating `k8s/` manifests
-- Optional: `node`/`npx` for exporting Marp slides to PDF
+- Optional: Rust (`rustc` and `cargo`) to build or run the native Tauri v2 desktop binary in `desktop/src-tauri/`
+- Optional: `kubectl`, `helm`, and `kubeconform` for clusterless validation of `k8s/` manifests
 
 ---
 
-## 1. Full Docker Stack (Recommended Demo Path)
+## 0. One-Command Auto-Startup (Recommended)
+
+Instead of starting Docker Desktop, checking occupied ports, running migrations, starting observability, launching the UI, and opening browser tabs manually, run the auto-startup script:
+
+### Windows (PowerShell)
+
+```powershell
+# Start Docker Desktop if stopped, audit ports & Windows excluded ranges,
+# run migrations, start core + observability + Angular UI, and open browser tabs:
+.\scripts\start_all.ps1
+
+# Useful flags:
+.\scripts\start_all.ps1 -ReplayMode     # Offline demo using captured real NSE fixtures
+.\scripts\start_all.ps1 -SkipObs        # Core stack + UI only
+.\scripts\start_all.ps1 -SkipUi         # Backend + observability only
+.\scripts\start_all.ps1 -NoBrowser      # Do not auto-open browser tabs
+
+# Clean shutdown (add -RemoveVolumes only to wipe local DB data):
+.\scripts\stop_all.ps1
+```
+
+### Linux / macOS (Bash)
+
+```bash
+chmod +x scripts/start_all.sh
+./scripts/start_all.sh               # Full stack + observability + UI + browser tabs
+./scripts/start_all.sh --replay      # Offline demo mode
+./scripts/start_all.sh --skip-obs    # Skip observability stack
+./scripts/start_all.sh --no-browser  # Skip browser launch
+```
+
+What the startup script checks before binding any port:
+- Active TCP listeners (for example, if a local PostgreSQL service already holds `5432`, Docker Postgres automatically shifts to `5433`).
+- Windows excluded/reserved TCP port ranges reported by `netsh interface ipv4 show excludedportrange protocol=tcp`.
+- Existing `nse-*` containers so already-running services are reused instead of triggering false collisions.
+- Actual resolved ports are written into `desktop/public/runtime-config.json` and passed to the API container so UI links and `/config/links` always match.
+
+---
+
+## 1. Manual Full Docker Stack (Exact Ordered Commands)
 
 ```bash
 # 1. Clone and enter repository
@@ -25,7 +65,7 @@ cp .env.example .env
 # Edit .env and set HF_TOKEN (with Inference Providers permission) and/or GROQ_API_KEY / TOGETHER_API_KEY.
 
 # 3. Create host-mounted volume directories
-mkdir -p data/postgres data/redis data/qdrant data/eval/runs data/caddy
+mkdir -p data/postgres data/redis data/qdrant data/eval/runs data/caddy data/tempo data/prometheus data/loki data/grafana
 
 # 4. Start stateful infrastructure (PostgreSQL 16, Redis 7, Qdrant)
 docker compose up -d postgres redis qdrant
@@ -39,27 +79,42 @@ docker compose run --rm api alembic upgrade head
 # 7. Start the API, Redis Streams benchmark worker, and Caddy reverse proxy
 docker compose up -d api worker caddy
 
-# 8. (Optional) Start full observability stack (Tempo, Prometheus, Loki, Grafana)
-docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d
+# 8. Start observability stack (Tempo, Prometheus, Loki, Grafana)
+docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d tempo prometheus loki grafana
 
 # 9. Verify containers, volumes, /healthz, and /readyz
 bash scripts/verify.sh
+
+# 10. (Optional) Start the Angular IDE workbench UI (served at http://localhost:4200)
+cd desktop && npm install && npm start
 ```
 
-Service URLs once running:
+### Browser Links to Open Once Running
 
-| Service | URL |
-| --- | --- |
-| Demo Web UI | http://localhost:8000/ |
-| FastAPI OpenAPI Docs | http://localhost:8000/docs |
-| Reverse Proxy (Caddy) | http://localhost:8080/ |
-| Health & LLM Endpoint Table | http://localhost:8000/healthz |
-| Strict Readiness | http://localhost:8000/readyz |
-| Prometheus Metrics | http://localhost:8000/metrics |
-| Grafana Dashboards | http://localhost:3000/ (default `admin` / `admin`) |
-| Prometheus UI | http://localhost:9090/ |
-| Tempo HTTP | http://localhost:3200/ |
-| Loki HTTP | http://localhost:3100/ |
+| Service | Default URL | Notes |
+| --- | --- | --- |
+| Angular / Tauri Workbench UI | http://localhost:4200/ | Assistant, Test Mode, Models & Safety, Services, live Execution Trace terminal |
+| FastAPI Built-in Minimal UI | http://localhost:8000/ | Lightweight fallback page |
+| FastAPI OpenAPI Docs | http://localhost:8000/docs | Interactive Swagger UI |
+| Reverse Proxy (Caddy) | http://localhost:8080/ | Edge proxy forwarding to API |
+| Health & LLM Endpoint Table | http://localhost:8000/healthz | MCP manifests + LLM cooldown states |
+| Strict Readiness | http://localhost:8000/readyz | Postgres, Redis, and Qdrant checks |
+| Prometheus Metrics | http://localhost:8000/metrics | Raw exporter output |
+| Grafana Overview Dashboard | http://localhost:3000/d/nse-mcp-assistant-overview | Default login: `admin` / `admin` |
+| Grafana Explore (Loki / Tempo) | http://localhost:3000/explore | Raw container logs and distributed traces |
+| Prometheus UI | http://localhost:9090/ | PromQL queries and scrape targets |
+| Tempo HTTP Readiness | http://localhost:3200/ready | Trace backend status |
+| Loki HTTP Readiness | http://localhost:3100/ready | Log backend status |
+
+If any default host port was reassigned by `start_all.ps1` or `start_all.sh`, use the URLs printed at the end of the script output (and echoed in the workbench Services tab).
+
+### Running the Native Tauri v2 Desktop Wrapper (Optional)
+
+The Angular frontend builds with Node.js alone (`cd desktop && npm run build`). To package or run it as a native desktop window via `desktop/src-tauri/`:
+
+1. Install Rust (`rustup`) with Cargo and the platform Tauri v2 prerequisites (WebView2 on Windows, WebKitGTK on Linux).
+2. Install the Tauri CLI: `cargo install tauri-cli --version "^2"`.
+3. From `desktop/`, run `cargo tauri dev` (development) or `cargo tauri build` (production installer).
 
 ---
 
@@ -142,15 +197,24 @@ Outputs are written to `data/eval/runs/<timestamp>_<model>/results.jsonl` and `s
 
 ---
 
-## 5. Kubernetes Validation (Dry-Run Only)
+## 5. Kubernetes Validation (Clusterless Dry-Run)
+
+When no Kubernetes cluster is reachable (such as in GitHub Actions runners), plain `kubectl apply --dry-run=client` tries to fetch OpenAPI schemas from `localhost:8080`. Use `kubeconform` and `helm lint` for strict clusterless schema validation (matching `.github/workflows/ci.yml`):
 
 ```bash
-# Validate plain manifests
-kubectl apply --dry-run=client -f k8s/manifests/all.yaml
+# Validate Docker Compose definitions
+HF_TOKEN="" docker compose -f docker-compose.yml config --quiet
+HF_TOKEN="" docker compose -f docker-compose.yml -f docker-compose.observability.yml config --quiet
 
-# Validate Helm chart (requires Helm v3)
+# Strict clusterless schema validation on plain manifests
+kubeconform -strict -summary k8s/manifests/all.yaml
+
+# Validate Helm chart and rendered templates
 helm lint k8s/helm/nse-mcp-assistant
-helm template nse-demo k8s/helm/nse-mcp-assistant
+helm template nse-demo k8s/helm/nse-mcp-assistant | kubeconform -strict -summary -
+
+# Optional (only when connected to a Kubernetes cluster / valid kubeconfig):
+# kubectl apply --dry-run=server -f k8s/manifests/all.yaml
 ```
 
 ---
