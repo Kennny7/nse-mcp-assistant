@@ -1,0 +1,8 @@
+{
+  "apiBaseUrl": "http://localhost:8000",
+  "proxyUrl": "http://localhost:8080",
+  "grafanaUrl": "http://localhost:3000/d/nse-mcp-assistant-overview",
+  "lokiUrl": "http://localhost:3000/explore",
+  "promUrl": "http://localhost:9090",
+  "tempoUrl": "http://localhost:3200/ready"
+}
