@@ -5,7 +5,8 @@ from __future__ import annotations
 import json
 import time
 import uuid
-from typing import Any
+from datetime import UTC, datetime
+from typing import Any, Literal
 
 from src.agent.analytics import build_analytics
 from src.agent.planner import QueryPlan, build_query_plan
@@ -26,7 +27,14 @@ from src.observability.metrics import (
     REQUEST_LATENCY_S,
 )
 from src.observability.tracing import get_tracer
-from src.schemas import AskRequest, AskResponse, Claim, GuardrailVerdictRecord, Refusal
+from src.schemas import (
+    AskRequest,
+    AskResponse,
+    Claim,
+    ExecutionTraceStep,
+    GuardrailVerdictRecord,
+    Refusal,
+)
 from src.storage.repository import AuditRepository
 
 logger = get_logger(__name__)
@@ -98,6 +106,30 @@ class AssistantOrchestrator:
         await self._audit.save_response(response)
         return response
 
+    def _add_trace(
+        self,
+        trace: list[ExecutionTraceStep],
+        stage: str,
+        summary: str,
+        *,
+        status: Literal["ok", "warn", "block", "skip"] = "ok",
+        formula: str | None = None,
+        detail: dict[str, Any] | None = None,
+        duration_ms: float = 0.0,
+    ) -> None:
+        trace.append(
+            ExecutionTraceStep(
+                step=len(trace) + 1,
+                stage=stage,
+                status=status,
+                summary=summary,
+                formula=formula,
+                detail=detail or {},
+                duration_ms=round(duration_ms, 2),
+                timestamp=datetime.now(UTC).isoformat(),
+            )
+        )
+
     async def handle_ask(
         self,
         request: AskRequest,
@@ -108,13 +140,23 @@ class AssistantOrchestrator:
         req_id = request_id or str(uuid.uuid4())
         t0 = time.perf_counter()
         verdicts: list[GuardrailVerdictRecord] = []
+        exec_trace: list[ExecutionTraceStep] = []
 
         with tracer.start_as_current_span("orchestrator.handle_ask") as span:
             span.set_attribute("request.id", req_id)
 
             # 1. Rate limit check.
             if self._rate_limiter is not None:
+                t_step = time.perf_counter()
                 allowed, remaining = await self._rate_limiter.check(client_ip)
+                self._add_trace(
+                    exec_trace,
+                    "rate_limit",
+                    f"Redis quota check: {'allowed' if allowed else 'blocked'} "
+                    f"(remaining={remaining})",
+                    status="ok" if allowed else "block",
+                    duration_ms=(time.perf_counter() - t_step) * 1000.0,
+                )
                 if not allowed:
                     refusal = build_refusal("RATE_LIMITED")
                     sanitised = sanitise_user_input(request.question)
@@ -136,17 +178,35 @@ class AssistantOrchestrator:
                         answer=refusal.message,
                         refusals=[refusal],
                         guardrail_verdicts=verdicts,
+                        trace=exec_trace,
                         confidence="none",
                     )
                     return await self._finalize(resp, t0, "rate_limited", 429)
 
             # 2. Input sanitisation & audit question persistence.
+            t_step = time.perf_counter()
             question = sanitise_user_input(request.question)
             await self._audit.save_question(req_id, question, client_ip)
+            self._add_trace(
+                exec_trace,
+                "input_sanitise",
+                "Normalised unicode (NFKC), stripped control chars, redacted secrets",
+                detail={"chars": len(question)},
+                duration_ms=(time.perf_counter() - t_step) * 1000.0,
+            )
 
             # 3. Fast local policy input classifier.
+            t_step = time.perf_counter()
             input_verdict = classify_input(question)
             await self._record_verdict(req_id, verdicts, input_verdict)
+            self._add_trace(
+                exec_trace,
+                "input_classifier",
+                f"Policy verdict: {input_verdict.verdict} ({input_verdict.reason_code})",
+                status="block" if input_verdict.verdict == "block" else "ok",
+                detail=input_verdict.details,
+                duration_ms=(time.perf_counter() - t_step) * 1000.0,
+            )
             if input_verdict.verdict == "block":
                 refusal = build_refusal(input_verdict.reason_code)
                 resp = AskResponse(
@@ -155,6 +215,7 @@ class AssistantOrchestrator:
                     answer=refusal.message,
                     refusals=[refusal],
                     guardrail_verdicts=verdicts,
+                    trace=exec_trace,
                     confidence="none",
                 )
                 return await self._finalize(
@@ -162,14 +223,34 @@ class AssistantOrchestrator:
                 )
 
             # 4. Deterministic query planner.
+            t_step = time.perf_counter()
             ref_override = request.reference_date or self._settings.reference_date_override or None
             plan = build_query_plan(question, reference_date_str=ref_override)
+            self._add_trace(
+                exec_trace,
+                "query_planner",
+                f"Intent={plan.intent} | symbols={plan.symbols} | calls={len(plan.calls)}",
+                status="warn" if plan.clarification_code else "ok",
+                detail={
+                    "intent": plan.intent,
+                    "symbols": plan.symbols,
+                    "indices": plan.index_names,
+                    "date_window": plan.date_window.label if plan.date_window else None,
+                    "planned_tools": [c.tool_name for c in plan.calls],
+                },
+                duration_ms=(time.perf_counter() - t_step) * 1000.0,
+            )
 
             # Optional LLM-assisted tool planning for tricky phrasing, gated by strict allow-list.
             if plan.needs_llm_planner and request.use_llm and not plan.calls:
                 llm_plan = await self._try_llm_plan(question, request.model_override)
                 if llm_plan is not None:
                     plan = llm_plan
+                    self._add_trace(
+                        exec_trace,
+                        "llm_planner",
+                        f"LLM mapped query to {[c.tool_name for c in plan.calls]}",
+                    )
 
             if plan.clarification_code and not plan.calls:
                 refusal = build_refusal(plan.clarification_code, plan.clarification_detail)
@@ -190,6 +271,7 @@ class AssistantOrchestrator:
                     answer=refusal.message,
                     refusals=[refusal],
                     guardrail_verdicts=verdicts,
+                    trace=exec_trace,
                     confidence="none",
                 )
                 return await self._finalize(resp, t0, "clarification")
@@ -201,6 +283,13 @@ class AssistantOrchestrator:
                 try:
                     self._mcp.allow_list.assert_allowed(call.tool_name)
                 except ToolPolicyError as exc:
+                    self._add_trace(
+                        exec_trace,
+                        "tool_policy",
+                        f"Blocked disallowed tool: {call.tool_name}",
+                        status="block",
+                        detail={"error": str(exc)},
+                    )
                     await self._record_verdict(
                         req_id,
                         verdicts,
@@ -219,16 +308,37 @@ class AssistantOrchestrator:
                         answer=refusal.message,
                         refusals=[refusal],
                         guardrail_verdicts=verdicts,
+                        trace=exec_trace,
                         confidence="none",
                     )
                     return await self._finalize(resp, t0, "disallowed_tool")
 
+                t_mcp = time.perf_counter()
                 try:
                     result = await self._mcp.call_tool(req_id, call.tool_name, call.arguments)
                     tool_results.append(result)
                     data_mode = str(result.get("data_mode", "live_mcp"))
+                    self._add_trace(
+                        exec_trace,
+                        "mcp_fetch",
+                        f"Fetched {call.tool_name} ({data_mode})",
+                        detail={
+                            "tool": call.tool_name,
+                            "arguments": call.arguments,
+                            "as_of": result.get("as_of"),
+                            "raw_hash": str(result.get("raw_hash", ""))[:24],
+                        },
+                        duration_ms=(time.perf_counter() - t_mcp) * 1000.0,
+                    )
                 except MCPClientError as exc:
                     logger.warning("mcp_call_failed", tool=call.tool_name, error=str(exc))
+                    self._add_trace(
+                        exec_trace,
+                        "mcp_fetch",
+                        f"Failed {call.tool_name}: {exc}",
+                        status="warn",
+                        duration_ms=(time.perf_counter() - t_mcp) * 1000.0,
+                    )
                     tool_results.append(
                         {
                             "server": exc.server,
@@ -255,7 +365,30 @@ class AssistantOrchestrator:
             )
 
             # 6. Deterministic analytics (all arithmetic done in Python, not LLM).
+            t_step = time.perf_counter()
             bundle = build_analytics(plan.intent, tool_results)
+            formula_map = {
+                "compare_stocks_range": "return_pct = (end - start) / start * 100",
+                "single_symbol_range": "return_pct = (end - start) / start * 100",
+                "compare_stocks": "ranked return_pct and max_drawdown from NSE MCP",
+                "moving_average": "SMA(N) = mean(last N daily closes)",
+                "ltp_by_date": "direct lookup: payload.data close price",
+                "live_quote": "direct lookup: payload.stock.lastTradedPrice",
+                "index_live": "direct lookup: payload.index.last",
+            }
+            self._add_trace(
+                exec_trace,
+                "analytics",
+                f"Computed {len(bundle.claims)} verified claims "
+                f"({len(bundle.warnings)} CA warnings)",
+                status="ok" if bundle.claims or bundle.deterministic_answer else "warn",
+                formula=formula_map.get(plan.intent),
+                detail={
+                    "claims_count": len(bundle.claims),
+                    "warnings": bundle.warnings[:4],
+                },
+                duration_ms=(time.perf_counter() - t_step) * 1000.0,
+            )
             if not bundle.claims and not bundle.deterministic_answer:
                 refusal = build_refusal("DATA_UNAVAILABLE")
                 resp = AskResponse(
@@ -265,6 +398,7 @@ class AssistantOrchestrator:
                     refusals=[refusal],
                     symbol_status=bundle.symbol_status,
                     guardrail_verdicts=verdicts,
+                    trace=exec_trace,
                     confidence="none",
                     data_mode=data_mode if data_mode in {"live_mcp", "replay_fixture"} else "none",
                 )
@@ -294,15 +428,45 @@ class AssistantOrchestrator:
                     trust_tier = composed["trust_tier"]
                     fallback_used = bool(composed["fallback_used"])
                     llm_latency_ms = float(composed["latency_ms"])
+                    self._add_trace(
+                        exec_trace,
+                        "llm_compose",
+                        f"Narrated with {model_name} ({trust_tier}, fallback={fallback_used})",
+                        duration_ms=llm_latency_ms,
+                    )
                 else:
                     fallback_used = True
+                    self._add_trace(
+                        exec_trace,
+                        "llm_compose",
+                        "LLM unavailable; fell back to deterministic template composer",
+                        status="warn",
+                    )
+            else:
+                self._add_trace(
+                    exec_trace,
+                    "llm_compose",
+                    "Used deterministic template composer (use_llm=false)",
+                    status="skip",
+                )
 
             # 8. Numeric provenance verifier (fail closed!).
+            t_step = time.perf_counter()
             nv = verify_numeric_provenance(
                 answer_text=answer_text,
                 claims=bundle.claims,
                 question_text=question,
                 tolerance=self._settings.numeric_verify_tolerance,
+            )
+            self._add_trace(
+                exec_trace,
+                "numeric_verifier",
+                f"Checked {nv.checked_count} numeric tokens, matched {nv.matched_count}"
+                + (f", unmatched={nv.unmatched_tokens}" if nv.unmatched_tokens else ""),
+                status="ok" if nv.verified else "warn",
+                formula=f"|observed - claimed| <= {self._settings.numeric_verify_tolerance}",
+                detail={"unmatched_tokens": nv.unmatched_tokens},
+                duration_ms=(time.perf_counter() - t_step) * 1000.0,
             )
             if nv.verified:
                 NUMERIC_CLAIMS_CHECKED.labels("matched").inc(max(0, nv.matched_count))
@@ -333,8 +497,6 @@ class AssistantOrchestrator:
                         details={"unmatched_tokens": nv.unmatched_tokens},
                     ),
                 )
-                # Fail closed: fall back to purely deterministic verified prose if itself clean,
-                # otherwise return explicit provenance refusal.
                 det_check = verify_numeric_provenance(
                     answer_text=bundle.deterministic_answer,
                     claims=bundle.claims,
@@ -351,7 +513,17 @@ class AssistantOrchestrator:
                     bundle.confidence = "none"
 
             # 9. Post-generation output safety scanner.
+            t_step = time.perf_counter()
             out_ok, out_hits = scan_output(answer_text)
+            self._add_trace(
+                exec_trace,
+                "output_scanner",
+                "No advisory/predictive phrases detected"
+                if out_ok
+                else f"Blocked advisory/predictive phrases: {out_hits}",
+                status="ok" if out_ok else "block",
+                duration_ms=(time.perf_counter() - t_step) * 1000.0,
+            )
             if out_ok:
                 await self._record_verdict(
                     req_id,
@@ -381,6 +553,11 @@ class AssistantOrchestrator:
                 answer_text = refusal.message
                 bundle.confidence = "none"
 
+            self._add_trace(
+                exec_trace,
+                "audit_persist",
+                f"Persisted audit record under request_id={req_id}",
+            )
             resp = AskResponse(
                 request_id=req_id,
                 question=question,
@@ -389,6 +566,7 @@ class AssistantOrchestrator:
                 refusals=refusals,
                 symbol_status=bundle.symbol_status,
                 guardrail_verdicts=verdicts,
+                trace=exec_trace,
                 confidence=bundle.confidence,
                 model_provider=model_provider,
                 model_name=model_name,
