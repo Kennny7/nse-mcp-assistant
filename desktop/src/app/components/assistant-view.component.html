@@ -1,0 +1,181 @@
+<div class="view-shell">
+  <header class="section-head">
+    <div>
+      <h1 class="section-title">Market Data Assistant</h1>
+      <p class="section-sub">Plain-English questions grounded in official NSE MCP responses with SHA-256 provenance and fail-closed safety checks.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <label for="nse-question-input" class="card-title">Ask a Factual NSE Question</label>
+    <textarea
+      id="nse-question-input"
+      class="textarea-box"
+      rows="3"
+      [(ngModel)]="question"
+      (keydown)="onKeyDown($event)"
+      placeholder="Example: Which of these five banks grew most from 2024-01-01 to 2024-12-31? HDFCBANK, ICICIBANK, SBIN, KOTAKBANK, AXISBANK"
+    ></textarea>
+
+    <div class="composer-controls">
+      <div class="control-group">
+        <label class="inline-field">
+          <span class="field-lbl">Ref date</span>
+          <input type="text" class="input-box ref-input mono" [(ngModel)]="referenceDate" placeholder="YYYY-MM-DD" />
+        </label>
+        <label class="inline-check">
+          <input type="checkbox" [(ngModel)]="useLlm" />
+          <span>Use LLM narration (otherwise deterministic)</span>
+        </label>
+      </div>
+      <div class="control-group">
+        <span class="hint-key">Ctrl+Enter</span>
+        <button type="button" class="btn btn-primary" [disabled]="loading() || !question.trim()" (click)="submit()">
+          {{ loading() ? 'Querying...' : 'Run Query' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="chip-row" aria-label="Sample prompts">
+      @for (p of samplePrompts; track p) {
+        <button type="button" class="chip" (click)="applySample(p)">{{ p }}</button>
+      }
+    </div>
+
+    @if (errorMsg()) {
+      <div class="error-banner" role="alert">{{ errorMsg() }}</div>
+    }
+  </section>
+
+  @if (currentResponse(); as res) {
+    <section class="card answer-card">
+      <div class="answer-head">
+        <div class="badge-row">
+          <span class="badge" [class.badge-ok]="res.confidence === 'high'" [class.badge-warn]="res.confidence === 'medium' || res.confidence === 'low'" [class.badge-err]="res.confidence === 'none'">
+            confidence: {{ res.confidence }}
+          </span>
+          <span class="badge" [class.badge-accent]="res.data_mode === 'live_mcp'" [class.badge-warn]="res.data_mode === 'replay_fixture'">
+            {{ res.data_mode }}
+          </span>
+          @if (res.model_name) {
+            <span class="badge mono">{{ res.model_name }}</span>
+          }
+          @if (res.fallback_used) {
+            <span class="badge badge-warn">fallback</span>
+          }
+          <span class="badge mono">{{ res.latency_ms | number: '1.1-2' }} ms</span>
+          @if (res.llm_latency_ms > 0) {
+            <span class="badge mono">llm {{ res.llm_latency_ms | number: '1.0-0' }} ms</span>
+          }
+        </div>
+        <button type="button" class="btn btn-sm" (click)="openAudit(res.request_id)">Inspect Audit</button>
+      </div>
+
+      <div class="answer-text">{{ res.answer }}</div>
+
+      @if (res.refusals.length > 0) {
+        <div class="refusal-list">
+          @for (ref of res.refusals; track ref.reason_code) {
+            <div class="refusal-box">
+              <strong class="mono">{{ ref.reason_code }}</strong>
+              <span>({{ ref.category }})</span>
+            </div>
+          }
+        </div>
+      }
+
+      @if (res.symbol_status.length > 0) {
+        <div class="meta-block">
+          <div class="card-title">Symbol Fetch Status</div>
+          <div class="chip-row">
+            @for (sym of res.symbol_status; track sym.symbol) {
+              <span class="badge" [class.badge-ok]="sym.status === 'ok'" [class.badge-warn]="sym.status === 'partial' || sym.status === 'empty'" [class.badge-err]="sym.status === 'error' || sym.status === 'not_found'">
+                <span class="mono">{{ sym.symbol }}</span>: {{ sym.status }}@if (sym.as_of) { ({{ sym.as_of }}) }
+              </span>
+            }
+          </div>
+        </div>
+      }
+
+      @if (res.guardrail_verdicts.length > 0) {
+        <div class="meta-block">
+          <div class="card-title">Guardrail Verdicts</div>
+          <div class="chip-row">
+            @for (v of res.guardrail_verdicts; track v.control_name + v.stage) {
+              <span [class]="verdictClass(v.verdict)" [title]="v.stage">
+                {{ v.control_name }}: {{ v.verdict }} ({{ v.reason_code }})
+              </span>
+            }
+          </div>
+        </div>
+      }
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2 class="card-title">Provenance Claims ({{ res.claims.length }})</h2>
+        <span class="section-sub mono">request_id={{ res.request_id }}</span>
+      </div>
+
+      @if (res.claims.length === 0) {
+        <div class="empty-state">No numeric claims returned (refused, clarification needed, or data unavailable).</div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Claim</th>
+                <th class="num-col">Value</th>
+                <th>Server / Tool</th>
+                <th>Field</th>
+                <th>As Of</th>
+                <th>Raw Hash</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of res.claims; track c.text + c.source.raw_hash) {
+                <tr>
+                  <td>{{ c.text }}</td>
+                  <td class="num-col">{{ c.value }}@if (c.unit) { {{ c.unit }} }</td>
+                  <td class="mono">
+                    <div>{{ c.source.tool }}</div>
+                    <div class="sub-cell">{{ c.source.server }}</div>
+                  </td>
+                  <td class="mono">{{ c.source.field }}</td>
+                  <td class="mono">{{ c.source.as_of || '-' }}</td>
+                  <td class="mono sub-cell" [title]="c.source.raw_hash">{{ shortHash(c.source.raw_hash) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  } @else {
+    <div class="empty-state">
+      Ask a question above or select a sample prompt. Every numeric answer shows its exact NSE MCP tool, field, date, and SHA-256 response hash, and emits step-by-step execution details into the trace panel below.
+    </div>
+  }
+</div>
+
+<dialog #auditDialog class="audit-dialog" (click)="$event.target === auditDialog && closeAudit()">
+  <div class="dialog-inner">
+    <div class="dialog-header">
+      <strong class="mono">Audit Trail</strong>
+      <button type="button" class="icon-btn" aria-label="Close audit dialog" (click)="closeAudit()">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 4l8 8M12 4l-8 8"/>
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      @if (auditLoading()) {
+        <div class="empty-state">Loading audit record from PostgreSQL...</div>
+      } @else if (auditError()) {
+        <div class="error-banner">{{ auditError() }}</div>
+      } @else if (auditData()) {
+        <pre class="json-view">{{ auditJson() }}</pre>
+      }
+    </div>
+  </div>
+</dialog>
