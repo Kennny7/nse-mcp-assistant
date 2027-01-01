@@ -226,11 +226,15 @@ nse-mcp-assistant/
 |   |-- hero.png                  # Architecture and KPI hero card
 |   |-- demo.gif                  # Animated terminal walkthrough
 |   `-- eval_comparison.png       # Live benchmark chart
+|-- desktop/                      # Angular 22 + Tauri v2 IDE workbench (light/dark, Test Mode, Trace Terminal)
 |-- infra/                        # Caddyfile, Prometheus, Tempo, Loki, Grafana JSON
 |-- k8s/
 |   |-- manifests/all.yaml        # Deployment, Service, HPA, Ingress, ConfigMap, Secret
 |   `-- helm/nse-mcp-assistant/   # Helm v3 chart
 |-- scripts/
+|   |-- start_all.ps1             # Windows auto-starter (Docker Desktop, port audit, obs, UI, tabs)
+|   |-- stop_all.ps1              # Windows clean shutdown script
+|   |-- start_all.sh              # Linux/macOS auto-starter equivalent
 |   |-- check_no_embedded_db.py   # Blocks SQLite/DuckDB/TinyDB imports or URLs
 |   |-- discover_mcp.py           # Live NSE MCP handshake & manifest inspector
 |   |-- fetch_fixtures_and_truth.py  # Captures real NSE MCP responses for replay/eval
@@ -270,7 +274,23 @@ nse-mcp-assistant/
 
 ---
 
-## Quickstart (Exact Ordered Commands)
+## Quickstart (Auto-Start or Manual Ordered Commands)
+
+On Windows, one command starts Docker Desktop (if stopped), checks active listeners and reserved/excluded TCP port ranges (automatically reassigning free ports if `5432` or another port is busy), runs Alembic migrations, launches core and observability containers, starts the Angular workbench UI (`desktop/`), and opens the browser tabs:
+
+```powershell
+.\scripts\start_all.ps1
+# Offline fixture replay mode: .\scripts\start_all.ps1 -ReplayMode
+# Clean shutdown:              .\scripts\stop_all.ps1
+```
+
+On Linux or macOS:
+
+```bash
+./scripts/start_all.sh
+```
+
+To start everything manually in exact order:
 
 ```bash
 # 1. Clone and enter
@@ -280,7 +300,7 @@ git clone https://github.com/Kennny7/nse-mcp-assistant.git nse-mcp-assistant && 
 cp .env.example .env
 
 # 3. Create host-mounted volume directories
-mkdir -p data/postgres data/redis data/qdrant data/eval/runs data/caddy
+mkdir -p data/postgres data/redis data/qdrant data/eval/runs data/caddy data/tempo data/prometheus data/loki data/grafana
 
 # 4. Start stateful infrastructure
 docker compose up -d postgres redis qdrant
@@ -294,13 +314,18 @@ docker compose run --rm api alembic upgrade head
 # 7. Start API, Redis Streams worker, and Caddy
 docker compose up -d api worker caddy
 
-# 8. (Optional) Start observability stack
-docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d
+# 8. Start observability stack (Tempo, Prometheus, Loki, Grafana)
+docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d tempo prometheus loki grafana
 
-# 9. Verify health & readiness
+# 9. (Optional) Start the Angular IDE workbench UI
+cd desktop && npm install && npm start
+
+# 10. Verify health & readiness
 curl -s http://localhost:8000/healthz | jq
 curl -s http://localhost:8000/readyz | jq
 ```
+
+Browser URLs once running: Workbench UI `http://localhost:4200`, OpenAPI Docs `http://localhost:8000/docs`, Caddy `http://localhost:8080`, Grafana `http://localhost:3000/d/nse-mcp-assistant-overview` (`admin`/`admin`), Loki/Tempo via Grafana Explore `http://localhost:3000/explore`, and Prometheus `http://localhost:9090`. Note: building the native Tauri desktop binary under `desktop/src-tauri/` requires installing Rust (`rustc`/`cargo`).
 
 For local Python development without rebuilding containers:
 
