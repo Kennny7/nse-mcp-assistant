@@ -1,0 +1,264 @@
+<div
+  class="ide-shell"
+  [class.sidebar-hidden]="!sidebarOpen()"
+  [class.term-hidden]="!terminalOpen()"
+  [style.--term-h]="panelHeightPx()"
+>
+  <!-- Top Titlebar -->
+  <header class="titlebar">
+    <div class="tb-left">
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="toggleSidebar()"
+        [title]="sidebarOpen() ? 'Hide sidebar' : 'Show sidebar'"
+        [attr.aria-label]="sidebarOpen() ? 'Hide sidebar' : 'Show sidebar'"
+      >
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4">
+          <rect x="2" y="2.5" width="12" height="11" rx="1.5"/>
+          <path d="M5.5 2.5v11"/>
+        </svg>
+      </button>
+
+      <div class="brand">
+        <svg viewBox="0 0 28 28" width="20" height="20" aria-hidden="true" class="brand-mark">
+          <rect x="1" y="1" width="26" height="26" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+          <rect x="6" y="12" width="3.5" height="7" rx="0.8" fill="#ef4444"/>
+          <rect x="12" y="8" width="3.5" height="10" rx="0.8" fill="#10b981"/>
+          <rect x="18" y="6" width="3.5" height="8" rx="0.8" fill="#38bdf8"/>
+          <circle cx="19" cy="18" r="4.2" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+          <path d="M22.2 21.2l2.5 2.5" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">NSE MCP Workbench</span>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      <span class="badge" [class.badge-ok]="api.online()" [class.badge-err]="!api.online()">
+        <span class="dot" [class.dot-ok]="api.online()" [class.dot-err]="!api.online()"></span>
+        {{ api.online() ? 'API Online' : 'API Offline' }}
+      </span>
+      <span class="badge mono tb-mode">{{ api.primaryDataMode() }}</span>
+
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="toggleTerminal()"
+        title="Toggle Execution Trace (Ctrl+`)"
+        aria-label="Toggle Execution Trace"
+      >
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4">
+          <rect x="2" y="2.5" width="12" height="11" rx="1.5"/>
+          <path d="M2 10h12"/>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="toggleTheme()"
+        [title]="themeLabel() + ' (click to toggle)'"
+      >
+        <span class="theme-icon-light">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M13.2 10.4A5.5 5.5 0 0 1 5.6 2.8a5.5 5.5 0 1 0 7.6 7.6Z"/>
+          </svg>
+          <span class="visually-hidden">Switch to dark theme</span>
+        </span>
+        <span class="theme-icon-dark">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <circle cx="8" cy="8" r="3"/>
+            <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/>
+          </svg>
+          <span class="visually-hidden">Switch to light theme</span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Activity Rail -->
+  <nav class="activity-bar" aria-label="Primary workbench views">
+    <button
+      type="button"
+      class="act-btn"
+      [class.active]="activeView() === 'assistant'"
+      (click)="selectView('assistant')"
+      title="Assistant"
+      aria-label="Assistant"
+    >
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3.5 5.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H5.5a2 2 0 0 1-2-2v-6Z"/>
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="act-btn"
+      [class.active]="activeView() === 'test-mode'"
+      (click)="selectView('test-mode')"
+      title="Test Mode"
+      aria-label="Test Mode"
+    >
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M7.5 3h5M8.5 3v4.5L4.8 14.2a1.8 1.8 0 0 0 1.6 2.8h7.2a1.8 1.8 0 0 0 1.6-2.8L11.5 7.5V3"/>
+        <path d="M6.5 12h7"/>
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="act-btn"
+      [class.active]="activeView() === 'models'"
+      (click)="selectView('models')"
+      title="Models & Safety"
+      aria-label="Models and Safety"
+    >
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3.5 15.5V9M8 15.5V4.5M12.5 15.5V7.5M17 15.5V11"/>
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="act-btn"
+      [class.active]="activeView() === 'services'"
+      (click)="selectView('services')"
+      title="Services & External Windows"
+      aria-label="Services"
+    >
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="3.5" width="14" height="5" rx="1.2"/>
+        <rect x="3" y="11.5" width="14" height="5" rx="1.2"/>
+        <circle cx="6" cy="6" r=".8" fill="currentColor"/>
+        <circle cx="6" cy="14" r=".8" fill="currentColor"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Collapsible Side Explorer -->
+  @if (sidebarOpen()) {
+    <aside class="sidebar" aria-label="Workspace explorer">
+      <div class="sb-header">
+        @switch (activeView()) {
+          @case ('assistant') { <span>EXPLORER: QUERIES</span> }
+          @case ('test-mode') { <span>EXPLORER: TEST BANK</span> }
+          @case ('models') { <span>EXPLORER: ENDPOINTS</span> }
+          @case ('services') { <span>EXPLORER: LINKS</span> }
+        }
+      </div>
+
+      <div class="sb-body">
+        <div class="sb-group">
+          <div class="sb-group-title">Recent History ({{ history().length }})</div>
+          @if (history().length === 0) {
+            <p class="sb-muted">Queries run in this session appear here for instant reload.</p>
+          } @else {
+            @for (item of history(); track item.requestId) {
+              <button type="button" class="sb-item" (click)="restoreHistory(item)">
+                <span class="sb-item-text">{{ item.question }}</span>
+                <span class="sb-item-meta mono">{{ item.confidence }} | {{ item.latencyMs | number: '1.0-0' }}ms</span>
+              </button>
+            }
+          }
+        </div>
+
+        <div class="sb-group">
+          <div class="sb-group-title">Quick External Windows</div>
+          <a class="sb-link" [href]="api.runtimeLinks().grafana" target="_blank" rel="noopener noreferrer">Grafana Dashboard -&gt;</a>
+          <a class="sb-link" [href]="api.runtimeLinks().grafana_explore_loki" target="_blank" rel="noopener noreferrer">Loki Logs / Tempo -&gt;</a>
+          <a class="sb-link" [href]="api.runtimeLinks().prometheus" target="_blank" rel="noopener noreferrer">Prometheus UI -&gt;</a>
+          <a class="sb-link" [href]="api.runtimeLinks().api_docs" target="_blank" rel="noopener noreferrer">FastAPI /docs -&gt;</a>
+        </div>
+
+        <div class="sb-group">
+          <div class="sb-group-title">MCP Connectivity</div>
+          @if (api.health(); as h) {
+            @for (m of h.mcp_servers; track m.name) {
+              <div class="sb-status-row">
+                <span class="dot" [class.dot-ok]="m.status === 'ok'" [class.dot-warn]="m.status === 'replay' || m.status === 'degraded'" [class.dot-err]="m.status === 'unreachable'"></span>
+                <span class="mono sb-srv">{{ m.name }}</span>
+                <span class="mono sb-cnt">{{ m.tool_count }}</span>
+              </div>
+            }
+          } @else {
+            <p class="sb-muted">API offline. Start services with scripts/start_all.ps1.</p>
+          }
+        </div>
+      </div>
+    </aside>
+  }
+
+  <!-- Main Editor Workspace -->
+  <main class="main-area">
+    <div class="editor-tabs" role="tablist" aria-label="Workbench views">
+      @for (tab of tabs; track tab.id; let i = $index) {
+        <button
+          type="button"
+          role="tab"
+          class="editor-tab"
+          [id]="'tab-' + tab.id"
+          [attr.aria-selected]="activeView() === tab.id"
+          [attr.tabindex]="activeView() === tab.id ? 0 : -1"
+          (click)="selectView(tab.id, $any($event.currentTarget))"
+          (keydown)="onTabKeyDown($event, i)"
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+
+    <div class="editor-content">
+      <div role="tabpanel" aria-labelledby="tab-assistant" [hidden]="activeView() !== 'assistant'">
+        <app-assistant-view
+          [externalResponse]="selectedHistoryResponse()"
+          (traceEmitted)="onTraceEmitted($event)"
+          (queryCompleted)="onQueryCompleted($event)"
+        />
+      </div>
+
+      <div role="tabpanel" aria-labelledby="tab-test-mode" [hidden]="activeView() !== 'test-mode'">
+        <app-test-mode-view (traceEmitted)="onTraceEmitted($event)" />
+      </div>
+
+      <div role="tabpanel" aria-labelledby="tab-models" [hidden]="activeView() !== 'models'">
+        <app-models-view />
+      </div>
+
+      <div role="tabpanel" aria-labelledby="tab-services" [hidden]="activeView() !== 'services'">
+        <app-services-view />
+      </div>
+    </div>
+  </main>
+
+  <!-- Drag Handle + Execution Trace Terminal -->
+  @if (terminalOpen()) {
+    <div class="resize-handle" (pointerdown)="startResize($event)" title="Drag to resize trace panel"></div>
+    <div class="terminal-pane">
+      <app-trace-terminal
+        [steps]="traceSteps()"
+        [label]="traceLabel()"
+        [lokiUrl]="api.runtimeLinks().grafana_explore_loki"
+        [collapsed]="terminalCollapsed()"
+        [expanded]="terminalExpanded()"
+        (toggleCollapse)="toggleTerminalCollapse()"
+        (toggleExpand)="toggleTerminalExpand()"
+        (closePanel)="closeTerminal()"
+        (clearTrace)="clearTrace()"
+      />
+    </div>
+  }
+
+  <!-- Bottom Status Bar -->
+  <footer class="statusbar">
+    <div class="st-group">
+      <span class="st-item mono">
+        <span class="dot" [class.dot-ok]="api.online()" [class.dot-err]="!api.online()"></span>
+        {{ api.apiBaseUrl() }}
+      </span>
+      <span class="st-item mono">mode: {{ api.primaryDataMode() }}</span>
+      <span class="st-item mono">mcp-tools: {{ api.totalMcpTools() }}</span>
+    </div>
+    <div class="st-group">
+      <span class="st-item mono">model: {{ activeModelLabel() }}</span>
+      <span class="st-item mono">trace: {{ traceSteps().length }} steps</span>
+      <span class="st-item">{{ themeLabel() }}</span>
+    </div>
+  </footer>
+</div>
