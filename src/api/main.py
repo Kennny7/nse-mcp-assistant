@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -149,6 +150,7 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cfg.cors_origin_list(),
+        allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
         allow_credentials=False,
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type", "Authorization"],
@@ -284,6 +286,72 @@ def create_app(
             updated_at=data.get("updated_at", ""),
             error=data.get("error"),
         )
+
+    @app.get("/eval/questions", tags=["evaluation"])
+    def list_eval_questions(category: str | None = None) -> dict[str, Any]:
+        q_path = Path("tests/eval/questions.jsonl")
+        a_path = Path("tests/eval/answers.jsonl")
+        if not q_path.exists():
+            return {"questions": [], "counts": {}}
+        answers_map: dict[str, dict[str, Any]] = {}
+        if a_path.exists():
+            for line in a_path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    item = json.loads(line)
+                    answers_map[str(item["id"])] = item
+        questions: list[dict[str, Any]] = []
+        counts: dict[str, int] = {}
+        for line in q_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            q = json.loads(line)
+            cat = str(q.get("category", ""))
+            counts[cat] = counts.get(cat, 0) + 1
+            if category and cat != category:
+                continue
+            truth = answers_map.get(str(q["id"]), {})
+            q["ground_truth"] = truth.get("ground_truth", q.get("expected_answer", {}))
+            questions.append(q)
+        return {"questions": questions, "counts": counts}
+
+    @app.get("/eval/results", tags=["evaluation"])
+    def list_eval_results() -> dict[str, Any]:
+        runs_dir = Path(cfg.eval_output_dir)
+        latest: dict[str, dict[str, Any]] = {}
+        if runs_dir.exists():
+            for summary_file in sorted(runs_dir.glob("*/summary.json")):
+                try:
+                    data = json.loads(summary_file.read_text(encoding="utf-8"))
+                    sem_file = summary_file.parent / "semantic_summary.json"
+                    if sem_file.exists():
+                        data["semantic"] = json.loads(sem_file.read_text(encoding="utf-8"))
+                    latest[str(data["model"])] = data
+                except (OSError, ValueError, KeyError) as exc:
+                    logger.warning(
+                        "eval_summary_read_failed",
+                        path=str(summary_file),
+                        error=str(exc),
+                    )
+        return {"runs": list(latest.values())}
+
+    @app.get("/config/links", tags=["ops"])
+    async def service_links() -> dict[str, Any]:
+        api_port = os.environ.get("API_HOST_PORT", "8000")
+        caddy_port = os.environ.get("CADDY_HOST_PORT", "8080")
+        grafana_port = os.environ.get("GRAFANA_HOST_PORT", "3000")
+        prom_port = os.environ.get("PROMETHEUS_HOST_PORT", "9090")
+        tempo_port = os.environ.get("TEMPO_HTTP_HOST_PORT", "3200")
+        loki_port = os.environ.get("LOKI_HOST_PORT", "3100")
+        return {
+            "api_docs": f"http://localhost:{api_port}/docs",
+            "api_metrics": f"http://localhost:{api_port}/metrics",
+            "proxy": f"http://localhost:{caddy_port}",
+            "grafana": f"http://localhost:{grafana_port}/d/nse-mcp-assistant-overview",
+            "grafana_explore_loki": f"http://localhost:{grafana_port}/explore",
+            "prometheus": f"http://localhost:{prom_port}",
+            "tempo": f"http://localhost:{tempo_port}/ready",
+            "loki": f"http://localhost:{loki_port}/ready",
+        }
 
     return app
 
