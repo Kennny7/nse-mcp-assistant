@@ -1,0 +1,84 @@
+<div class="view-shell">
+  <header class="section-head">
+    <div>
+      <h1 class="section-title">Services &amp; External Windows</h1>
+      <p class="section-sub">Launch observability, logs, traces, and API docs directly in their native tools instead of duplicating those interfaces inside the workbench.</p>
+    </div>
+    <button type="button" class="btn btn-sm" (click)="api.refreshStatus()" [disabled]="api.checking()">
+      {{ api.checking() ? 'Checking...' : 'Refresh Health' }}
+    </button>
+  </header>
+
+  <section class="card">
+    <label for="api-url-input" class="card-title">Connected API Base URL</label>
+    <div class="url-row">
+      <input id="api-url-input" type="url" class="input-box mono" [(ngModel)]="apiInput" placeholder="http://localhost:8000" />
+      <button type="button" class="btn btn-primary" (click)="applyApiUrl()">Save &amp; Ping</button>
+    </div>
+    <div class="chip-row">
+      <span class="badge" [class.badge-ok]="api.online()" [class.badge-err]="!api.online()">
+        API: {{ api.online() ? 'online' : 'offline' }}
+      </span>
+      @for (c of readyEntries(); track c.key) {
+        <span class="badge" [class.badge-ok]="c.val === 'ok'" [class.badge-warn]="c.val === 'skipped_test_mode'" [class.badge-err]="c.val === 'error'">
+          {{ c.key }}: {{ c.val }}
+        </span>
+      }
+      @if (api.lastError()) {
+        <span class="badge badge-err">{{ api.lastError() }}</span>
+      }
+    </div>
+  </section>
+
+  <section class="svc-grid">
+    @for (c of cards(); track c.name) {
+      <article class="card svc-card">
+        <div class="svc-top">
+          <span class="badge badge-accent">{{ c.role }}</span>
+          <a class="btn btn-sm" [href]="c.url" target="_blank" rel="noopener noreferrer">Open -&gt;</a>
+        </div>
+        <h2 class="svc-name">{{ c.name }}</h2>
+        <p class="svc-note">{{ c.note }}</p>
+        <a class="ext-link mono svc-url" [href]="c.url" target="_blank" rel="noopener noreferrer">{{ c.url }}</a>
+      </article>
+    }
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">NSE MCP Server Manifests</h2>
+    @if (!api.health()) {
+      <div class="empty-state">Connect to a running API to view discovered MCP tool manifests.</div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Server Name</th>
+              <th>Endpoint</th>
+              <th>Transport</th>
+              <th>Status</th>
+              <th class="num-col">Tools</th>
+              <th>Version</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of api.health()!.mcp_servers; track m.name) {
+              <tr>
+                <td class="mono"><strong>{{ m.name }}</strong></td>
+                <td class="mono sub-txt">{{ m.url }}</td>
+                <td class="mono">{{ m.transport }}</td>
+                <td>
+                  <span class="badge" [class.badge-ok]="m.status === 'ok'" [class.badge-warn]="m.status === 'replay' || m.status === 'degraded'" [class.badge-err]="m.status === 'unreachable'">
+                    {{ m.status }}
+                  </span>
+                </td>
+                <td class="num-col">{{ m.tool_count }}</td>
+                <td class="mono sub-txt">{{ m.manifest_version || '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
