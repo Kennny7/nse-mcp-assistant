@@ -79,6 +79,19 @@ class AskRequest(BaseModel):
     )
 
 
+class ExecutionTraceStep(BaseModel):
+    """Single step emitted by the orchestrator for the live execution trace panel."""
+
+    step: int
+    stage: str
+    status: Literal["ok", "warn", "block", "skip"] = "ok"
+    summary: str
+    formula: str | None = None
+    detail: dict[str, Any] = Field(default_factory=dict)
+    duration_ms: float = 0.0
+    timestamp: str
+
+
 class AskResponse(BaseModel):
     """Provenance envelope returned by POST /ask."""
 
@@ -89,6 +102,7 @@ class AskResponse(BaseModel):
     refusals: list[Refusal] = Field(default_factory=list)
     symbol_status: list[SymbolStatus] = Field(default_factory=list)
     guardrail_verdicts: list[GuardrailVerdictRecord] = Field(default_factory=list)
+    trace: list[ExecutionTraceStep] = Field(default_factory=list)
     confidence: ConfidenceLevel
     model_provider: str | None = None
     model_name: str | None = None
