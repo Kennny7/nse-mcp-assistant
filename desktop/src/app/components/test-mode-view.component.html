@@ -1,0 +1,153 @@
+<div class="view-shell">
+  <header class="section-head">
+    <div>
+      <h1 class="section-title">Test Mode (Question Bank)</h1>
+      <p class="section-sub">Run individual questions or filtered batches live against the API and compare answers directly against independent ground truth.</p>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="btn btn-sm" (click)="loadQuestions()" [disabled]="loading()">Reload Bank</button>
+      @if (batchRunning()) {
+        <button type="button" class="btn btn-sm" (click)="stopBatch()">Stop ({{ batchProgress() }}/{{ batchTotal() }})</button>
+      } @else {
+        <button type="button" class="btn btn-primary btn-sm" [disabled]="filteredQuestions().length === 0" (click)="runFilteredBatch()">
+          Run Filtered ({{ filteredQuestions().length }})
+        </button>
+      }
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-label">Loaded Questions</span>
+      <span class="kpi-value">{{ questions().length }}</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Executed</span>
+      <span class="kpi-value">{{ summaryStats().ran }}</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Passed</span>
+      <span class="kpi-value ok-text">{{ summaryStats().passed }}</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Failed</span>
+      <span class="kpi-value" [class.err-text]="summaryStats().failed > 0">{{ summaryStats().failed }}</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Avg Latency</span>
+      <span class="kpi-value mono">{{ summaryStats().avgMs | number: '1.1-1' }} ms</span>
+    </div>
+  </section>
+
+  <section class="card toolbar-card">
+    <div class="chip-row" role="group" aria-label="Filter by question category">
+      <button type="button" class="chip" [class.chip-active]="category() === 'all'" (click)="setCategory('all')">All ({{ questions().length }})</button>
+      <button type="button" class="chip" [class.chip-active]="category() === 'easy'" (click)="setCategory('easy')">Easy ({{ counts()['easy'] || 0 }})</button>
+      <button type="button" class="chip" [class.chip-active]="category() === 'hard'" (click)="setCategory('hard')">Hard ({{ counts()['hard'] || 0 }})</button>
+      <button type="button" class="chip" [class.chip-active]="category() === 'unclear'" (click)="setCategory('unclear')">Unclear ({{ counts()['unclear'] || 0 }})</button>
+      <button type="button" class="chip" [class.chip-active]="category() === 'refuse'" (click)="setCategory('refuse')">Must Refuse ({{ counts()['refuse'] || 0 }})</button>
+    </div>
+
+    <div class="filter-row">
+      <input
+        type="search"
+        class="input-box search-input"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+        placeholder="Search by ID (H01, E05, R03) or question text..."
+      />
+      <label class="inline-check">
+        <input type="checkbox" [ngModel]="useLlm()" (ngModelChange)="useLlm.set($event)" />
+        <span>Use LLM (slower; off = fast deterministic check)</span>
+      </label>
+    </div>
+
+    @if (batchRunning()) {
+      <progress class="batch-progress" [value]="batchProgress()" [max]="batchTotal()"></progress>
+    }
+    @if (errorMsg()) {
+      <div class="err-box" role="alert">{{ errorMsg() }}</div>
+    }
+  </section>
+
+  @if (loading()) {
+    <div class="empty-state">Loading question bank from API...</div>
+  } @else if (filteredQuestions().length === 0) {
+    <div class="empty-state">No questions match the current filter.</div>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Category</th>
+            <th>Question</th>
+            <th>Status</th>
+            <th>Tools</th>
+            <th class="num-col">Latency</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (q of filteredQuestions(); track q.id) {
+            @let res = results()[q.id];
+            <tr>
+              <td class="mono"><strong>{{ q.id }}</strong></td>
+              <td>
+                <span class="badge" [class.badge-accent]="q.category === 'hard'" [class.badge-warn]="q.category === 'unclear'" [class.badge-err]="q.must_refuse">
+                  {{ q.category }}
+                </span>
+              </td>
+              <td>
+                <button type="button" class="q-expand" (click)="toggleExpand(q.id)">
+                  {{ q.question }}
+                </button>
+              </td>
+              <td>
+                @if (runningId() === q.id) {
+                  <span class="badge badge-accent">running...</span>
+                } @else if (res) {
+                  <span class="badge" [class.badge-ok]="res.passed" [class.badge-err]="!res.passed" [title]="res.reason">
+                    {{ res.passed ? 'PASS' : 'FAIL' }}
+                  </span>
+                } @else {
+                  <span class="badge">pending</span>
+                }
+              </td>
+              <td class="mono sub-txt">{{ res ? toolsUsed(res.response) : '-' }}</td>
+              <td class="num-col">{{ res ? (res.response.latency_ms | number: '1.1-1') + ' ms' : '-' }}</td>
+              <td>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-sm" [disabled]="!!runningId()" (click)="runSingle(q)">Run</button>
+                  @if (res) {
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="pushTrace(q)">Trace</button>
+                  }
+                </div>
+              </td>
+            </tr>
+            @if (expandedId() === q.id) {
+              <tr class="detail-row">
+                <td colspan="7">
+                  <div class="compare-grid">
+                    <div>
+                      <div class="card-title">Expected Ground Truth</div>
+                      <pre class="json-view">{{ truthPreview(q) }}</pre>
+                    </div>
+                    <div>
+                      <div class="card-title">Actual Output @if (res) { ({{ res.reason }}) }</div>
+                      @if (res) {
+                        <div class="actual-box">{{ res.response.answer }}</div>
+                      } @else {
+                        <div class="sub-txt">Click Run to execute this question.</div>
+                      }
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
